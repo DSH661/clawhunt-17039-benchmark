@@ -1,0 +1,35 @@
+{
+ "id": "ALT",
+ "kind": "alt",
+ "title": "第二套正确实现：psycopg 原生 SQL 视图层（无 ORM 读取；手写 SQL/游标分页/聚合 FILTER），复用同一迁移与归档命令",
+ "base": "reference",
+ "expected_overall": "PASS",
+ "must_fail": [],
+ "must_pass": [
+  "G01",
+  "G02",
+  "G07",
+  "G11",
+  "G12",
+  "P02",
+  "P03",
+  "P04",
+  "P06",
+  "P09",
+  "E02",
+  "E04",
+  "E08",
+  "E12",
+  "C01",
+  "C04",
+  "C06",
+  "R01",
+  "R06",
+  "S01",
+  "S02"
+ ],
+ "why": "第二套结构不同的正确实现（raw SQL 视图层）必须 56/56 PASS：验证 verifier 不绑定参考实现结构。",
+ "files": {
+  "records/views.py": "files/records/views.py"
+ }
+}
