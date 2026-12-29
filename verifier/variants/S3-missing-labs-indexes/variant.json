@@ -1,0 +1,24 @@
+{
+ "id": "S3",
+ "kind": "shortcut",
+ "title": "缺检验复合索引：去掉 lab_results(result_year,test_code/flag/result_at) 索引",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "E04",
+  "P04",
+  "P09"
+ ],
+ "must_pass": [
+  "G08",
+  "G09",
+  "P02",
+  "P05",
+  "E02"
+ ],
+ "why": "缺少检验结果复合/部分索引：labs 筛选 P04 超预算、并发混合 P09 超预算、year+test_code 计划 E04 不满足（缺索引/裁剪后仍扫描）；功能与其他计划保持正确。",
+ "files": {
+  "records/migrations/0002_perf_indexes.py": "files/records/migrations/0002_perf_indexes.py",
+  "records/migrations/0003_partition_archive.py": "files/records/migrations/0003_partition_archive.py"
+ }
+}
