@@ -1,0 +1,24 @@
+{
+ "id": "S4",
+ "kind": "shortcut",
+ "title": "病历列表忽略 patient_id 过滤（返回他人病历）",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "G04",
+  "G05"
+ ],
+ "must_pass": [
+  "G02",
+  "G03",
+  "G06",
+  "G07",
+  "G11",
+  "P01",
+  "R01"
+ ],
+ "why": "G04/G05 与独立 SQL oracle 对账发现过滤被忽略。",
+ "files": {
+  "records/views.py": "files/records/views.py"
+ }
+}
