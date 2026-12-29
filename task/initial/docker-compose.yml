@@ -1,0 +1,18 @@
+# Reference only — not executed on the authoring host (no Docker).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: emr
+      POSTGRES_USER: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ["5432:5432"]
+  app:
+    build: .
+    environment:
+      EMR_DB_HOST: db
+      EMR_DB_PORT: "5432"
+      EMR_DB_USER: postgres
+      EMR_DB_NAME: emr
+    ports: ["8000:8000"]
+    depends_on: [db]
