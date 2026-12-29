@@ -1,0 +1,226 @@
+{
+ "title": "#17039 EMR 病历调阅性能与容量工程 — 验收 rubric（30 条是/否）",
+ "policy": "yes/no; all 30 must be YES for acceptance",
+ "counts": {
+  "total": 30,
+  "categories": {
+   "视觉": 4,
+   "功能": 10,
+   "定量": 10,
+   "交付": 4,
+   "来源": 2
+  }
+ },
+ "items": [
+  {
+   "id": "R01",
+   "category": "视觉",
+   "criterion": "题包目录结构清晰，README 一页可读懂四件套与验证命令，无缺失目录",
+   "method": "目录扫描 + check_package",
+   "evidence": "README.md / check_package 4/4"
+  },
+  {
+   "id": "R02",
+   "category": "视觉",
+   "criterion": "日志/报告均为可读 UTF-8 JSON 或表格，含分组通过数与失败 ID 清单",
+   "method": "读取 verifier/*.json 与 logs/*",
+   "evidence": "verifier/report.json、starter-report.json"
+  },
+  {
+   "id": "R03",
+   "category": "视觉",
+   "criterion": "EXPLAIN 证据以文本/JSON 保存，可直观看懂计划节点（Index/Seq Scan/分区）",
+   "method": "检查 verifier/evidence 与报告 E 组证据",
+   "evidence": "verifier/evidence/explain-*.txt"
+  },
+  {
+   "id": "R04",
+   "category": "视觉",
+   "criterion": "基线 vs 参考解性能对比表含真实数字与预算列，无占位符",
+   "method": "读取 docs/BASELINE.md、solution/BENCHMARKS.md",
+   "evidence": "BENCHMARKS.md §2"
+  },
+  {
+   "id": "R05",
+   "category": "功能",
+   "criterion": "task/initial 可在新库 migrate + seed（full/small）+ 14 条遗留测试通过",
+   "method": "复跑命令",
+   "evidence": "logs/legacy-tests.log、clean-repro"
+  },
+  {
+   "id": "R06",
+   "category": "功能",
+   "criterion": "8 个 HTTP API 契约与 14 条遗留测试在 initial 与 reference 均通过",
+   "method": "verifier G/R 组 + legacy tests",
+   "evidence": "report.json G/R 全过"
+  },
+  {
+   "id": "R07",
+   "category": "功能",
+   "criterion": "参考解索引、分区（2021–2026+default）与归档表真实存在于 PG 目录",
+   "method": "E01/E08/E09/E10 检查",
+   "evidence": "report.json E 组"
+  },
+  {
+   "id": "R08",
+   "category": "功能",
+   "criterion": "visits/lab_results 按年份声明式 RANGE 分区，按年查询计划裁剪到单分区",
+   "method": "E03/E04 检查（pg_get_partkeydef + EXPLAIN）",
+   "evidence": "report.json E03/E04"
+  },
+  {
+   "id": "R09",
+   "category": "功能",
+   "criterion": "archive_cold --before-year 2024 原子搬迁 <2024 数据并幂等（二次 moved=0）",
+   "method": "C04/C05 检查",
+   "evidence": "report.json C04/C05"
+  },
+  {
+   "id": "R10",
+   "category": "功能",
+   "criterion": "归档后 API 只暴露在线数据（2021 为空、归档就诊 404、摘要按在线表）",
+   "method": "C06 检查",
+   "evidence": "report.json C06"
+  },
+  {
+   "id": "R11",
+   "category": "功能",
+   "criterion": "POST /api/visits 201 持久化、visit_year 由日期推导、detail/summary 即时反映（无陈旧缓存）",
+   "method": "G12 检查",
+   "evidence": "report.json G12"
+  },
+  {
+   "id": "R12",
+   "category": "功能",
+   "criterion": "错误参数/缺失资源/方法不允许返回 400/404/405 JSON 信封",
+   "method": "R01–R04、S05 检查",
+   "evidence": "report.json R/S 组"
+  },
+  {
+   "id": "R13",
+   "category": "功能",
+   "criterion": "分区路由：新写入按 visit_year 进入对应年度分区",
+   "method": "C03 检查（ONLY visits_2026）",
+   "evidence": "report.json C03"
+  },
+  {
+   "id": "R14",
+   "category": "功能",
+   "criterion": "并发写 8×10 POST 全部 201、id 唯一、行数 +80",
+   "method": "C01 检查",
+   "evidence": "report.json C01"
+  },
+  {
+   "id": "R15",
+   "category": "定量",
+   "criterion": "reference verifier 56/56 PASS（G12/P12/E12/C6/R8/S6）",
+   "method": "run_verifier --target solution/reference",
+   "evidence": "verifier/report.json"
+  },
+  {
+   "id": "R16",
+   "category": "定量",
+   "criterion": "starter（空提交）FAIL：33/56，失败 23 项为性能/索引/分区/归档",
+   "method": "run_verifier --target task/initial",
+   "evidence": "verifier/starter-report.json"
+  },
+  {
+   "id": "R17",
+   "category": "定量",
+   "criterion": "6 个读接口 P95 全部 ≤ 预算（visits 180/detail 150/labs 180/abnormal 150/summary 150/healthz 50 ms）",
+   "method": "P01–P06（5 预热+20 采样）",
+   "evidence": "report.json P 组 evidence"
+  },
+  {
+   "id": "R18",
+   "category": "定量",
+   "criterion": "并发混合负载 8×30=240 请求：错误率 0，P95 ≤ 400 ms",
+   "method": "P08/P09 检查",
+   "evidence": "report.json P08/P09"
+  },
+  {
+   "id": "R19",
+   "category": "定量",
+   "criterion": "POST /api/visits P95 ≤ 150 ms；冷启动首请求 ≤ 600 ms；page_size=100 ≤ 260 ms；abnormal limit=200 ≤ 220 ms",
+   "method": "P07/P10/P11/P12",
+   "evidence": "report.json P07/P10/P11/P12"
+  },
+  {
+   "id": "R20",
+   "category": "定量",
+   "criterion": "12 条典型查询计划零 Seq Scan，全部走索引/Index Only/Bitmap",
+   "method": "E02/E05/E06/E07/E11/E12",
+   "evidence": "report.json E 组"
+  },
+  {
+   "id": "R21",
+   "category": "定量",
+   "criterion": "索引目录 9/10 模式（复合/部分/覆盖）匹配（阈值 ≥8）",
+   "method": "E01 检查",
+   "evidence": "report.json E01"
+  },
+  {
+   "id": "R22",
+   "category": "定量",
+   "criterion": "判别：ALT 56/56 PASS；S1–S8 全部 FAIL 且命中 must_fail",
+   "method": "check_discrimination.py",
+   "evidence": "verifier/discrimination-report.json"
+  },
+  {
+   "id": "R23",
+   "category": "定量",
+   "criterion": "变异测试：12 个逻辑变异体 12/12 killed",
+   "method": "tools/mutate_tests.py",
+   "evidence": "verifier/mutation-report.json"
+  },
+  {
+   "id": "R24",
+   "category": "定量",
+   "criterion": "证词一致性：G01 计数 100000/1000000/1500000、DB 大小 289→849 MB、seed 39.0→97.4 s",
+   "method": "verifier G01 与 docs/BASELINE、BENCHMARKS",
+   "evidence": "logs/verifier-*.log"
+  },
+  {
+   "id": "R25",
+   "category": "交付",
+   "criterion": "Harbor 布局齐全：task.toml/instruction.md/environment/solution/tests + 标准题包",
+   "method": "check_package 4/4 parts",
+   "evidence": "package-report.json"
+  },
+  {
+   "id": "R26",
+   "category": "交付",
+   "criterion": "里程碑拆解 M1–M5 + DAG + 5 个可执行检查点全部 OK",
+   "method": "logs/milestones.log",
+   "evidence": "milestones/"
+  },
+  {
+   "id": "R27",
+   "category": "交付",
+   "criterion": "试做三档记录（empty FAIL / partial FAIL / full PASS）+ 时间戳/等待/token 记录",
+   "method": "trial/、records/",
+   "evidence": "trial/trial.json、records/timeline.json"
+  },
+  {
+   "id": "R28",
+   "category": "交付",
+   "criterion": "反作弊审计 14 项全 pass（判分器不 import 目标、临时库、oracle 独立等）",
+   "method": "audit/anti_cheat_checks.json",
+   "evidence": "audit/"
+  },
+  {
+   "id": "R29",
+   "category": "来源",
+   "criterion": "LICENSE 为 MIT 并含中英文 AI 训练/评测/改写授权；SOURCES 声明原创与 100% 合成数据、无真实数据/凭证/PII",
+   "method": "check_package provenance + 人工抽检",
+   "evidence": "LICENSE、SOURCES.md"
+  },
+  {
+   "id": "R30",
+   "category": "来源",
+   "criterion": "不重复性声明与第三方清单齐全；不随包分发第三方代码/素材",
+   "method": "check_package + UNIQUENESS/THIRD-PARTY",
+   "evidence": "UNIQUENESS.md、THIRD-PARTY.md"
+  }
+ ]
+}

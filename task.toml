@@ -1,0 +1,29 @@
+version = "1.0"
+
+[metadata]
+name = "emr-performance-capacity-17039"
+display_name = "EMR 病历调阅性能与容量工程"
+task_id = "17039"
+source_order = "#08026"
+author_name = "EMR benchmark authors (W4)"
+difficulty = "hard"
+category = "performance-capacity"
+domain = "healthcare-emr"
+task_type = "harbor-ultra-long-horizon"
+tags = ["performance", "postgresql", "django", "partitioning", "indexes", "capacity", "emr", "ultra-long-horizon"]
+description = "Harden a slow Django 5.2 + PostgreSQL 16 EMR subsystem (100k patients / 1M visits / 1.5M lab results) to meet P95 SLOs and capacity goals: composite/partial indexes, N+1 elimination, declarative yearly partitioning, cold archive, plan pruning, zero Seq Scans; 56-check independent verifier + 9 discrimination variants + 12 mutants."
+
+[verifier]
+entrypoint = "tests/test.sh"
+checks = 56
+timeout_seconds = 1200
+
+[environment]
+dockerfile = "environment/Dockerfile"
+image = "emr-benchmark-17039:latest"
+cpus = 4
+memory_mb = 4096
+storage_mb = 4096
+
+[agent]
+timeout_seconds = 28800
