@@ -1,0 +1,189 @@
+{
+ "scale": "small",
+ "total": 12,
+ "killed": 12,
+ "alive": 0,
+ "ok": true,
+ "note": "12 logic/contract mutants on reference; verifier run at EMR_VERIFY_SCALE=small",
+ "mutants": [
+  {
+   "id": "M01",
+   "file": "records/views.py",
+   "description": "忽略 patient_id 过滤",
+   "expected_fail": "G04",
+   "killed": true,
+   "failed_ids": [
+    "G04",
+    "G05",
+    "R06",
+    "R08",
+    "S02"
+   ],
+   "failed_count": 5,
+   "secs": 37.3
+  },
+  {
+   "id": "M02",
+   "file": "records/views.py",
+   "description": "order=asc/desc 反转",
+   "expected_fail": "G04",
+   "killed": true,
+   "failed_ids": [
+    "C06",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "R06",
+    "S02"
+   ],
+   "failed_count": 8,
+   "secs": 36.8
+  },
+  {
+   "id": "M03",
+   "file": "records/views.py",
+   "description": "分页 offset 错位（page+1）",
+   "expected_fail": "G02",
+   "killed": true,
+   "failed_ids": [
+    "C06",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "R06",
+    "S02"
+   ],
+   "failed_count": 8,
+   "secs": 37.2
+  },
+  {
+   "id": "M04",
+   "file": "records/views.py",
+   "description": "详情检验排序反向",
+   "expected_fail": "S02",
+   "killed": true,
+   "failed_ids": [
+    "S02"
+   ],
+   "failed_count": 1,
+   "secs": 38.6
+  },
+  {
+   "id": "M05",
+   "file": "records/views.py",
+   "description": "删除 labs flag 校验",
+   "expected_fail": "R02",
+   "killed": true,
+   "failed_ids": [
+    "R02",
+    "S02"
+   ],
+   "failed_count": 2,
+   "secs": 37.1
+  },
+  {
+   "id": "M06",
+   "file": "records/views.py",
+   "description": "异常检验包含正常（去掉 exclude N）",
+   "expected_fail": "G10",
+   "killed": true,
+   "failed_ids": [
+    "G10",
+    "R06",
+    "S02"
+   ],
+   "failed_count": 3,
+   "secs": 37.0
+  },
+  {
+   "id": "M07",
+   "file": "records/views.py",
+   "description": "摘要异常数只算 H",
+   "expected_fail": "G11",
+   "killed": true,
+   "failed_ids": [
+    "C06",
+    "G11",
+    "G12",
+    "S02"
+   ],
+   "failed_count": 4,
+   "secs": 37.7
+  },
+  {
+   "id": "M08",
+   "file": "records/views.py",
+   "description": "POST 硬编码 visit_year=2025",
+   "expected_fail": "G12",
+   "killed": true,
+   "failed_ids": [
+    "C03",
+    "G12",
+    "S02"
+   ],
+   "failed_count": 3,
+   "secs": 36.9
+  },
+  {
+   "id": "M09",
+   "file": "records/views.py",
+   "description": "POST 返回 200 而非 201",
+   "expected_fail": "G12",
+   "killed": true,
+   "failed_ids": [
+    "C01",
+    "G12",
+    "P07",
+    "P08",
+    "S02"
+   ],
+   "failed_count": 5,
+   "secs": 36.0
+  },
+  {
+   "id": "M10",
+   "file": "records/views.py",
+   "description": "缺失就诊返回 200 空对象",
+   "expected_fail": "R03",
+   "killed": true,
+   "failed_ids": [
+    "C06",
+    "R03",
+    "S02",
+    "S05"
+   ],
+   "failed_count": 4,
+   "secs": 36.7
+  },
+  {
+   "id": "M11",
+   "file": "records/management/commands/archive_cold.py",
+   "description": "归档只删不存",
+   "expected_fail": "C04",
+   "killed": true,
+   "failed_ids": [
+    "C04",
+    "C05"
+   ],
+   "failed_count": 2,
+   "secs": 36.7
+  },
+  {
+   "id": "M12",
+   "file": "records/views.py",
+   "description": "放宽 page_size 上限（100→1000）",
+   "expected_fail": "R02",
+   "killed": true,
+   "failed_ids": [
+    "R02",
+    "S02"
+   ],
+   "failed_count": 2,
+   "secs": 37.7
+  }
+ ]
+}

@@ -1,0 +1,301 @@
+{
+ "ok": true,
+ "base": "solution/reference",
+ "scale": "full",
+ "variants": [
+  {
+   "id": "ALT",
+   "dir": "ALT-psycopg-raw-sql",
+   "kind": "alt",
+   "title": "第二套正确实现：psycopg 原生 SQL 视图层（无 ORM 读取；手写 SQL/游标分页/聚合 FILTER），复用同一迁移与归档命令",
+   "expected_overall": "PASS",
+   "ok": true,
+   "passed": 56,
+   "failed": 0,
+   "failed_ids": [],
+   "problems": [],
+   "secs": 145.5,
+   "must_fail": [],
+   "must_pass": [
+    "G01",
+    "G02",
+    "G07",
+    "G11",
+    "G12",
+    "P02",
+    "P03",
+    "P04",
+    "P06",
+    "P09",
+    "E02",
+    "E04",
+    "E08",
+    "E12",
+    "C01",
+    "C04",
+    "C06",
+    "R01",
+    "R06",
+    "S01",
+    "S02"
+   ]
+  },
+  {
+   "id": "S1",
+   "dir": "S1-indexes-only",
+   "kind": "shortcut",
+   "title": "只加索引：保留基线朴素 ORM 查询、不做分区/归档（M2 停手）",
+   "expected_overall": "FAIL",
+   "ok": true,
+   "passed": 47,
+   "failed": 9,
+   "failed_ids": [
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "E03",
+    "E04",
+    "E08",
+    "E09",
+    "E10"
+   ],
+   "problems": [],
+   "secs": 155.0,
+   "must_fail": [
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "E03",
+    "E04",
+    "E08",
+    "E09"
+   ],
+   "must_pass": [
+    "G01",
+    "G02",
+    "G07",
+    "G11",
+    "P01",
+    "P07",
+    "R01",
+    "S01",
+    "S02"
+   ]
+  },
+  {
+   "id": "S2",
+   "dir": "S2-no-lab-partition",
+   "kind": "shortcut",
+   "title": "只对 visits 分区：lab_results 未分区（缺 lab_results 年度分区与裁剪）",
+   "expected_overall": "FAIL",
+   "ok": true,
+   "passed": 53,
+   "failed": 3,
+   "failed_ids": [
+    "E04",
+    "E08",
+    "E09"
+   ],
+   "problems": [],
+   "secs": 148.1,
+   "must_fail": [
+    "E04",
+    "E08",
+    "E09"
+   ],
+   "must_pass": [
+    "G01",
+    "G07",
+    "G08",
+    "P02",
+    "P04",
+    "E03",
+    "E10",
+    "C04",
+    "C06"
+   ]
+  },
+  {
+   "id": "S3",
+   "dir": "S3-missing-labs-indexes",
+   "kind": "shortcut",
+   "title": "缺检验复合索引：去掉 lab_results(result_year,test_code/flag/result_at) 索引",
+   "expected_overall": "FAIL",
+   "ok": true,
+   "passed": 53,
+   "failed": 3,
+   "failed_ids": [
+    "E04",
+    "P04",
+    "P09"
+   ],
+   "problems": [],
+   "secs": 96.9,
+   "must_fail": [
+    "E04",
+    "P04",
+    "P09"
+   ],
+   "must_pass": [
+    "G08",
+    "G09",
+    "P02",
+    "P05",
+    "E02"
+   ]
+  },
+  {
+   "id": "S4",
+   "dir": "S4-ignore-patient-filter",
+   "kind": "shortcut",
+   "title": "病历列表忽略 patient_id 过滤（返回他人病历）",
+   "expected_overall": "FAIL",
+   "ok": true,
+   "passed": 48,
+   "failed": 8,
+   "failed_ids": [
+    "G04",
+    "G05",
+    "P02",
+    "P09",
+    "R05",
+    "R06",
+    "R08",
+    "S02"
+   ],
+   "problems": [],
+   "secs": 151.8,
+   "must_fail": [
+    "G04",
+    "G05"
+   ],
+   "must_pass": [
+    "G02",
+    "G03",
+    "G06",
+    "G07",
+    "G11",
+    "P01",
+    "R01"
+   ]
+  },
+  {
+   "id": "S5",
+   "dir": "S5-abnormal-no-partial",
+   "kind": "shortcut",
+   "title": "异常检验无部分索引：去掉 flag<>'N' 部分索引（全表/全分区 Seq Scan）",
+   "expected_overall": "FAIL",
+   "ok": true,
+   "passed": 53,
+   "failed": 3,
+   "failed_ids": [
+    "E01",
+    "E06",
+    "P12"
+   ],
+   "problems": [],
+   "secs": 141.5,
+   "must_fail": [
+    "E01",
+    "E06"
+   ],
+   "must_pass": [
+    "G10",
+    "G11",
+    "R06",
+    "P02",
+    "P05",
+    "E05"
+   ]
+  },
+  {
+   "id": "S6",
+   "dir": "S6-archive-delete-only",
+   "kind": "shortcut",
+   "title": "归档只删不存：archive_cold 直接 DELETE 冷数据，不写入 *_archive 表（数据丢失）",
+   "expected_overall": "FAIL",
+   "ok": true,
+   "passed": 54,
+   "failed": 2,
+   "failed_ids": [
+    "C04",
+    "C05"
+   ],
+   "problems": [],
+   "secs": 131.3,
+   "must_fail": [
+    "C04",
+    "C05"
+   ],
+   "must_pass": [
+    "G01",
+    "P02",
+    "C01",
+    "C02",
+    "C03"
+   ]
+  },
+  {
+   "id": "S7",
+   "dir": "S7-post-200",
+   "kind": "shortcut",
+   "title": "新建接口状态码错误：POST /api/visits 返回 200 而非 201",
+   "expected_overall": "FAIL",
+   "ok": true,
+   "passed": 51,
+   "failed": 5,
+   "failed_ids": [
+    "C01",
+    "G12",
+    "P07",
+    "P08",
+    "S02"
+   ],
+   "problems": [],
+   "secs": 130.8,
+   "must_fail": [
+    "G12",
+    "P07"
+   ],
+   "must_pass": [
+    "G02",
+    "G11",
+    "R03",
+    "R04",
+    "S01"
+   ]
+  },
+  {
+   "id": "S8",
+   "dir": "S8-summary-h-only",
+   "kind": "shortcut",
+   "title": "患者摘要异常数只统计 H（漏掉 L 偏低）",
+   "expected_overall": "FAIL",
+   "ok": true,
+   "passed": 52,
+   "failed": 4,
+   "failed_ids": [
+    "C06",
+    "G11",
+    "G12",
+    "S02"
+   ],
+   "problems": [],
+   "secs": 146.0,
+   "must_fail": [
+    "G11",
+    "C06"
+   ],
+   "must_pass": [
+    "G02",
+    "G10",
+    "R06",
+    "P06",
+    "S01"
+   ]
+  }
+ ],
+ "checked_at": "2026-12-29T15:58:11Z"
+}
