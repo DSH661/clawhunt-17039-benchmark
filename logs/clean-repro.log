@@ -1,0 +1,8 @@
+clean-repro started 2026-12-30 00:22:06 (source=C:\Users\17893\AppData\Local\Temp\opencode\build\17039\pkg)
+fresh copy: C:\Users\17893\AppData\Local\Temp\emr_clean_hdb2o6zz\pkg (128 files, no __pycache__/.work)
+hygiene: 128 files checked, issues=[]
+legacy tests (initial): rc=0 ['Ran 14 tests in 0.083s']
+gen_data --check: rc=0 ['gen_data --check: OK']
+git apply --check reference-solution.patch: rc=0 
+verifier small-scale on reference: rc=0 56/56 passed
+clean-repro: OK (39.9s)

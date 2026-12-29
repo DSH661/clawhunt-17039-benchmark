@@ -1,0 +1,17 @@
+$ python manage.py test tests.legacy --noinput -v 1  (task/initial, EMR_DB_NAME=emr_legacy_w4_44680)
+Found 14 test(s).
+System check identified no issues (0 silenced).
+Creating test database for alias 'default'...
+
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.083s
+
+OK
+Destroying test database for alias 'default'...
+
+
+$ python scripts/gen_data.py --check
+{"digest": {"patients_200": "c56b6046efe190ff", "visits_200": "7c6cbc8edaa58411", "labs_200": "a2b4e403f5bc3d84"}, "expected": {"patients_200": "c56b6046efe190ff", "visits_200": "7c6cbc8edaa58411", "labs_200": "a2b4e403f5bc3d84"}, "ok": true}
+gen_data --check: OK
+

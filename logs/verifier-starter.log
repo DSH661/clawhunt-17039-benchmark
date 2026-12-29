@@ -1,0 +1,11 @@
+[00:09:35] setup: create db emr_v_17152_2208 + copy + migrate + seed (full) ...
+[00:10:16] setup done (seed 39.0s); running 56 checks ...
+[00:10:27] group G done in 10.6s (12 checks so far)
+[00:13:28] group P done in 180.8s (24 checks so far)
+[00:13:28] group E done in 0.0s (36 checks so far)
+[00:13:48] group C done in 19.7s (42 checks so far)
+[00:13:51] group R done in 3.0s (50 checks so far)
+[00:14:35] group S done in 44.8s (56 checks so far)
+groups: G=12/12 P=5/12 E=0/12 C=2/6 R=8/8 S=6/6
+TOTAL 33/56 passed, 23 failed (56 checks) in 300.5s -> starter-report.json
+failed: P02, P03, P04, P05, P06, P09, P11, E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, C03, C04, C05, C06

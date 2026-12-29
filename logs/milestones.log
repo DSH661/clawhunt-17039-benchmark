@@ -1,0 +1,16 @@
+{"id": "M1", "name": "baseline reproduction", "ok": true, "details": {"docs": true, "manage_check_rc": 0, "legacy_tests_rc": 0, "legacy": ["Ran 14 tests in 0.083s"]}}
+[M1] PASS
+  -> checkpoint_m1.py rc=0 (1.9s)
+{"id": "M2", "name": "indexes + query rewrite", "ok": true, "details": {"index_patterns": true, "views_rewritten": true}}
+[M2] PASS
+  -> checkpoint_m2.py rc=0 (0.1s)
+{"id": "M3", "name": "partition + archive", "ok": true, "details": {"partition_sql": true, "archive_tables_and_sequences": true, "archive_cold": true}}
+[M3] PASS
+  -> checkpoint_m3.py rc=0 (0.1s)
+{"id": "M4", "name": "connection/capacity", "ok": true, "details": {"settings": true, "capacity_doc": true, "budgets": true}}
+[M4] PASS
+  -> checkpoint_m4.py rc=0 (0.1s)
+{"id": "M5", "name": "verifier reference 56/56 (small-scale checkpoint run)", "ok": true, "details": {"rc": 0, "passed": 56, "failed": 0}}
+[M5] PASS
+  -> checkpoint_m5.py rc=0 (39.0s)
+MILESTONES 5/5 OK

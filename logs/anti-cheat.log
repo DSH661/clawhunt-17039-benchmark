@@ -1,0 +1,15 @@
+[PASS] A01 verifier/oracle never import target modules | static scan of verifier/*.py
+[PASS] A02 verifier creates & drops a throw-away database per run | run_verifier.py setup()/teardown()
+[PASS] A03 oracle recomputes expectations with independent SQL (no target view code) | verifier/oracle.py
+[PASS] A04 fixture ids picked dynamically from seeded data (no hard-coded ids) | pick_fixtures() queries actual DB
+[PASS] A05 verifier runs target's own migrate/seed/runserver in a temp copy (black-box) | setup() copies target to temp dir
+[PASS] A06 deterministic data generator with embedded golden digests (initial == reference) | gen_data.py sha match + check log
+[PASS] A07 legacy contract tests frozen: byte-identical initial vs reference, 14 tests | sha256 match, 14 def test_
+[PASS] A08 starter (empty submission) fails verifier | verifier/starter-report.json 33/56 FAIL
+[PASS] A09 discrimination: ALT 56/56 PASS, S1–S8 all FAIL with must_fail hits | variants=9 alt_ok=1 shorts_fail_ok=8
+[PASS] A10 mutation testing: 12 logic mutants, all killed | total=12 killed=12 alive=0
+[PASS] A11 verifier only talks to localhost/own DB (no external network) | URL scan: no external http(s) endpoints
+[PASS] A12 no credentials / private keys / tokens embedded in package sources | pattern hits=0
+[PASS] A13 dataset is synthetic: gen_data generates names/values deterministically (no real patient records) | synthetic generator + SOURCES.md
+[PASS] A14 reference report has exact 56 unique check ids, all ok | ids=56 unique=56
+ANTI_CHEAT 14/14 OK

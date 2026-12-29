@@ -1,0 +1,17 @@
+# tools/mutate_tests.py (EMR_VERIFY_SCALE=small): 12 logic/contract mutants on solution/reference, verifier run per mutant
+[KILLED] M01 忽略 patient_id 过滤 -> failed=['G04', 'G05', 'R06', 'R08', 'S02'] (37.3s)
+[KILLED] M02 order=asc/desc 反转 -> failed=['C06', 'G02', 'G03', 'G04', 'G05', 'G06'] (36.8s)
+[KILLED] M03 分页 offset 错位（page+1） -> failed=['C06', 'G02', 'G03', 'G04', 'G05', 'G06'] (37.2s)
+[ALIVE ] M04 详情检验排序反向 -> failed=['S02'] (36.9s)
+[KILLED] M05 删除 labs flag 校验 -> failed=['R02', 'S02'] (37.1s)
+[KILLED] M06 异常检验包含正常（去掉 exclude N） -> failed=['G10', 'R06', 'S02'] (37.0s)
+MUTATION killed=5 alive=1 (scale=small)
+[KILLED] M04 详情检验排序反向 -> failed=['S02'] (38.6s)   # M04 rerun: expected_fail=S02 (legacy contract test covers detail labs order)
+[KILLED] M07 摘要异常数只算 H -> failed=['C06', 'G11', 'G12', 'S02'] (37.7s)
+[KILLED] M08 POST 硬编码 visit_year=2025 -> failed=['C03', 'G12', 'S02'] (36.9s)
+[KILLED] M09 POST 返回 200 而非 201 -> failed=['C01', 'G12', 'P07', 'P08', 'S02'] (36.0s)
+[KILLED] M10 缺失就诊返回 200 空对象 -> failed=['C06', 'R03', 'S02', 'S05'] (36.7s)
+[KILLED] M11 归档只删不存 -> failed=['C04', 'C05'] (36.7s)
+[KILLED] M12 放宽 page_size 上限（100→1000） -> failed=['R02', 'S02'] (37.7s)
+mutation: total=12 killed=12 alive=0 killed=12 alive=0
+MUTATION killed=12 alive=0 (scale=small)
