@@ -1,0 +1,99 @@
+{
+ "task_id": "17039",
+ "stages": [
+  {
+   "id": "M1",
+   "name": "基线复现",
+   "deps": [],
+   "outputs": [
+    "task/docs/BASELINE.md",
+    "task/docs/CAPACITY.md"
+   ],
+   "checkpoint": "milestones/checkpoints/checkpoint_m1.py",
+   "estimated_min": 25
+  },
+  {
+   "id": "M2",
+   "name": "索引与查询重写",
+   "deps": [
+    "M1"
+   ],
+   "outputs": [
+    "solution/reference/records/migrations/0002_perf_indexes.py",
+    "solution/reference/records/views.py"
+   ],
+   "checkpoint": "milestones/checkpoints/checkpoint_m2.py",
+   "estimated_min": 75
+  },
+  {
+   "id": "M3",
+   "name": "分区与归档",
+   "deps": [
+    "M2"
+   ],
+   "outputs": [
+    "solution/reference/records/migrations/0003_partition_archive.py",
+    "solution/reference/records/management/commands/archive_cold.py"
+   ],
+   "checkpoint": "milestones/checkpoints/checkpoint_m3.py",
+   "estimated_min": 75
+  },
+  {
+   "id": "M4",
+   "name": "连接/超时与容量",
+   "deps": [
+    "M3"
+   ],
+   "outputs": [
+    "solution/reference/emr_site/settings.py",
+    "task/docs/CAPACITY.md"
+   ],
+   "checkpoint": "milestones/checkpoints/checkpoint_m4.py",
+   "estimated_min": 35
+  },
+  {
+   "id": "M5",
+   "name": "回归与交付",
+   "deps": [
+    "M2",
+    "M3",
+    "M4"
+   ],
+   "outputs": [
+    "solution/reference-solution.patch",
+    "verifier/report.json",
+    "verifier/discrimination-report.json",
+    "verifier/mutation-report.json",
+    "MANIFEST.sha256"
+   ],
+   "checkpoint": "milestones/checkpoints/checkpoint_m5.py",
+   "estimated_min": 50
+  }
+ ],
+ "edges": [
+  [
+   "M1",
+   "M2"
+  ],
+  [
+   "M2",
+   "M3"
+  ],
+  [
+   "M3",
+   "M4"
+  ],
+  [
+   "M4",
+   "M5"
+  ],
+  [
+   "M2",
+   "M5"
+  ],
+  [
+   "M3",
+   "M5"
+  ]
+ ]
+}
