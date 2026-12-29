@@ -1,0 +1,22 @@
+{
+ "id": "S6",
+ "kind": "shortcut",
+ "title": "归档只删不存：archive_cold 直接 DELETE 冷数据，不写入 *_archive 表（数据丢失）",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "C04",
+  "C05"
+ ],
+ "must_pass": [
+  "G01",
+  "P02",
+  "C01",
+  "C02",
+  "C03"
+ ],
+ "why": "C04 校验归档表行数=迁移数 且 live=pre-moved；只删不存使归档表为 0 → C04/C05 失败。",
+ "files": {
+  "records/management/commands/archive_cold.py": "files/records/management/commands/archive_cold.py"
+ }
+}
