@@ -1,0 +1,183 @@
+{
+ "task_id": "17039",
+ "generated_at": "2026-12-29T16:24:01Z",
+ "note": "Scripted solve attempts (no external LLM API on the authoring host): tier scores come from the independent verifier on real PostgreSQL 16.10.",
+ "tiers": [
+  {
+   "tier": "empty",
+   "description": "empty submission = untouched task/initial baseline (naive ORM, no indexes/partition/archive)",
+   "source": "verifier/starter-report.json",
+   "overall": "FAIL",
+   "passed": 33,
+   "failed": 23,
+   "total": 56,
+   "failed_ids": [
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09",
+    "E10",
+    "E11",
+    "E12",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P09",
+    "P11"
+   ],
+   "elapsed_seconds": 300.5,
+   "seed_seconds": 39.0,
+   "groups": {
+    "G": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "P": {
+     "passed": 5,
+     "failed": 7,
+     "total": 12
+    },
+    "E": {
+     "passed": 0,
+     "failed": 12,
+     "total": 12
+    },
+    "C": {
+     "passed": 2,
+     "failed": 4,
+     "total": 6
+    },
+    "R": {
+     "passed": 8,
+     "failed": 0,
+     "total": 8
+    },
+    "S": {
+     "passed": 6,
+     "failed": 0,
+     "total": 6
+    }
+   }
+  },
+  {
+   "tier": "partial",
+   "description": "partial solution = reference with only indexes added (S1-indexes-only: naive views, no partition/archive/query rewrite)",
+   "source": "verifier/.work/disc/S1/report.json",
+   "overall": "FAIL",
+   "passed": 47,
+   "failed": 9,
+   "total": 56,
+   "failed_ids": [
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "E03",
+    "E04",
+    "E08",
+    "E09",
+    "E10"
+   ],
+   "elapsed_seconds": 154.7,
+   "seed_seconds": 112.5,
+   "groups": {
+    "G": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "P": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "E": {
+     "passed": 7,
+     "failed": 5,
+     "total": 12
+    },
+    "C": {
+     "passed": 2,
+     "failed": 4,
+     "total": 6
+    },
+    "R": {
+     "passed": 8,
+     "failed": 0,
+     "total": 8
+    },
+    "S": {
+     "passed": 6,
+     "failed": 0,
+     "total": 6
+    }
+   }
+  },
+  {
+   "tier": "full",
+   "description": "reference solution (indexes + query rewrite + yearly partitioning + archive_cold + settings)",
+   "source": "verifier/report.json",
+   "overall": "PASS",
+   "passed": 56,
+   "failed": 0,
+   "total": 56,
+   "failed_ids": [],
+   "elapsed_seconds": 146.4,
+   "seed_seconds": 97.4,
+   "groups": {
+    "G": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "P": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "E": {
+     "passed": 12,
+     "failed": 0,
+     "total": 12
+    },
+    "C": {
+     "passed": 6,
+     "failed": 0,
+     "total": 6
+    },
+    "R": {
+     "passed": 8,
+     "failed": 0,
+     "total": 8
+    },
+    "S": {
+     "passed": 6,
+     "failed": 0,
+     "total": 6
+    }
+   }
+  }
+ ],
+ "timestamps": {
+  "started_local": "2026-12-29 22:25 +08",
+  "finished_local": "2026-12-30 00:24 +08",
+  "wall_seconds": null
+ },
+ "token_estimate": {
+  "method": "char/4 (rough, marked as estimate; no external tokenizer used)",
+  "tier_runs": "empty+partial+full verifier executions ~ 0 LLM tokens (scripted)",
+  "build_session_estimate": "see records/tokens.json"
+ }
+}
