@@ -1,0 +1,54 @@
+{
+ "task_id": "17039",
+ "trajectory_version": 1,
+ "fields": [
+  "step",
+  "phase",
+  "action",
+  "command_or_path",
+  "started_at",
+  "ended_at",
+  "wait_seconds",
+  "token_estimate",
+  "result",
+  "evidence"
+ ],
+ "example_steps": [
+  {
+   "step": 1,
+   "phase": "M1",
+   "action": "migrate + seed initial",
+   "command_or_path": "manage.py migrate && scripts/seed.py",
+   "wait_seconds": 39.0,
+   "result": "100k/1M/1.5M rows",
+   "evidence": "logs/verifier-starter.log"
+  },
+  {
+   "step": 2,
+   "phase": "M2",
+   "action": "add indexes + rewrite queries",
+   "command_or_path": "records/migrations/0002_perf_indexes.py; records/views.py",
+   "wait_seconds": 97.4,
+   "result": "P02-P06 pass",
+   "evidence": "verifier/report.json"
+  },
+  {
+   "step": 3,
+   "phase": "M3",
+   "action": "partition + archive",
+   "command_or_path": "records/migrations/0003_partition_archive.py; manage.py archive_cold --before-year 2024",
+   "wait_seconds": 15.2,
+   "result": "E03/E04/E08-E10, C04-C06 pass",
+   "evidence": "logs/verifier-reference.log"
+  },
+  {
+   "step": 4,
+   "phase": "M5",
+   "action": "verify + discrimination + mutation + package",
+   "command_or_path": "verifier/run_verifier.py; check_discrimination.py; tools/mutate_tests.py",
+   "wait_seconds": 1246.9,
+   "result": "56/56 PASS, ALL OK, 12/12 killed",
+   "evidence": "verifier/*.json"
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+{
+ "task_id": "17039",
+ "generated_at": "2026-12-29T16:24:12Z",
+ "stages": [
+  {
+   "stage": "M1_initial",
+   "description": "initial 项目（models/views/scripts/tests）完成并 14 遗留测试通过",
+   "artifact": "task/initial",
+   "completed_at": "2026-12-29T14:22:35Z",
+   "epoch": 1798554155.7,
+   "elapsed_from_prev_s": 0.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "M1_docs",
+   "description": "TASK.md / BASELINE.md / CAPACITY.md / repro.md",
+   "artifact": "task/docs/repro.md",
+   "completed_at": "2026-12-29T16:23:55Z",
+   "epoch": 1798561435.9,
+   "elapsed_from_prev_s": 7280.2,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "M2_reference",
+   "description": "reference 视图重写 + 迁移 0002 索引",
+   "artifact": "solution/reference/records/views.py",
+   "completed_at": "2026-12-29T14:37:41Z",
+   "epoch": 1798555061.5,
+   "elapsed_from_prev_s": -6374.3,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "M3_partition_archive",
+   "description": "迁移 0003 分区/归档表 + archive_cold",
+   "artifact": "solution/reference/records/migrations/0003_partition_archive.py",
+   "completed_at": "2026-12-29T14:47:14Z",
+   "epoch": 1798555634.5,
+   "elapsed_from_prev_s": 573.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_reference",
+   "description": "verifier full 参考解 56/56 PASS",
+   "artifact": "verifier/report.json",
+   "completed_at": "2026-12-29T16:22:06Z",
+   "epoch": 1798561326.5,
+   "elapsed_from_prev_s": 5691.9,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_starter",
+   "description": "verifier full 初始态 33/56 FAIL",
+   "artifact": "verifier/starter-report.json",
+   "completed_at": "2026-12-29T16:22:06Z",
+   "epoch": 1798561326.5,
+   "elapsed_from_prev_s": 0.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_discrimination",
+   "description": "9 变体判别 ALL OK（ALT PASS, S1–S8 FAIL）",
+   "artifact": "verifier/discrimination-report.json",
+   "completed_at": "2026-12-29T16:22:06Z",
+   "epoch": 1798561326.5,
+   "elapsed_from_prev_s": -0.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_mutation",
+   "description": "12 逻辑变异体 12/12 killed",
+   "artifact": "verifier/mutation-report.json",
+   "completed_at": "2026-12-29T16:22:06Z",
+   "epoch": 1798561326.5,
+   "elapsed_from_prev_s": 0.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_trial",
+   "description": "三档试做记录（empty/partial/full）",
+   "artifact": "trial/trial.json",
+   "completed_at": "2026-12-29T16:24:02Z",
+   "epoch": 1798561442.1,
+   "elapsed_from_prev_s": 115.6,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_milestones",
+   "description": "5 个里程碑检查点",
+   "artifact": "logs/milestones.log",
+   "completed_at": "2026-12-29T16:18:50Z",
+   "epoch": 1798561130.8,
+   "elapsed_from_prev_s": -311.3,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "V_clean_repro",
+   "description": "clean-repro 全新目录复跑 OK",
+   "artifact": "logs/clean-repro.log",
+   "completed_at": "2026-12-29T16:22:46Z",
+   "epoch": 1798561366.5,
+   "elapsed_from_prev_s": 235.7,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "WAITS",
+   "description": "engineered/observed waits (seconds)",
+   "waits": [
+    {
+     "what": "runserver cold start wait (Bash/HTTP poll)",
+     "seconds": 0.4,
+     "where": "verifier setup"
+    },
+    {
+     "what": "seed full reference (COPY 2.5M rows with 12 indexes + partitions)",
+     "seconds": 97.4,
+     "where": "verifier report seed_seconds"
+    },
+    {
+     "what": "seed full initial (COPY without indexes)",
+     "seconds": 39.0,
+     "where": "starter-report seed_seconds"
+    },
+    {
+     "what": "concurrent mixed load 8 workers x 30 requests",
+     "seconds": 7.3,
+     "where": "P08 evidence"
+    },
+    {
+     "what": "archive_cold --before-year 2024 (full data, atomic copy+delete)",
+     "seconds": 15.2,
+     "where": "C group elapsed (C01–C06 incl. 80 writes + 2 archive runs)"
+    },
+    {
+     "what": "discrimination suite sequential 9 variants",
+     "seconds": 1246.9,
+     "where": "sum of the 9 final full-scale variant runs (ALT 145.5 + S1 155.0 + S2 148.1 + S3 96.9 + S4 151.8 + S5 141.5 + S6 131.3 + S7 130.8 + S8 146.0)"
+    },
+    {
+     "what": "mutation suite 12 mutants (small-scale verifier)",
+     "seconds": 445.5,
+     "where": "tools/mutate_tests.py (12 mutants at EMR_VERIFY_SCALE=small, incl. M04 rerun)"
+    }
+   ]
+  }
+ ],
+ "total_wall_seconds": 7210.8,
+ "total_wall_hours": 2.0,
+ "note": "timestamps from real artifact mtimes on the authoring host (UTC); waits from verifier evidence"
+}
