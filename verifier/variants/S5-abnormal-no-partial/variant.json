@@ -1,0 +1,24 @@
+{
+ "id": "S5",
+ "kind": "shortcut",
+ "title": "异常检验无部分索引：去掉 flag<>'N' 部分索引（全表/全分区 Seq Scan）",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "E01",
+  "E06"
+ ],
+ "must_pass": [
+  "G10",
+  "G11",
+  "R06",
+  "P02",
+  "P05",
+  "E05"
+ ],
+ "why": "去掉 flag <> 'N' 部分索引：索引目录模式不足（E01）、无 year 的异常检验计划 E06 不满足（无部分索引）；带 year 的 E05 因年度分区裁剪仍可通过，故列入 must_pass 对照。",
+ "files": {
+  "records/migrations/0002_perf_indexes.py": "files/records/migrations/0002_perf_indexes.py",
+  "records/migrations/0003_partition_archive.py": "files/records/migrations/0003_partition_archive.py"
+ }
+}
