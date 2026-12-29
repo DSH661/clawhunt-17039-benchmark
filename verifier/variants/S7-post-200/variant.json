@@ -1,0 +1,22 @@
+{
+ "id": "S7",
+ "kind": "shortcut",
+ "title": "新建接口状态码错误：POST /api/visits 返回 200 而非 201",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "G12",
+  "P07"
+ ],
+ "must_pass": [
+  "G02",
+  "G11",
+  "R03",
+  "R04",
+  "S01"
+ ],
+ "why": "G12/P07 要求 201；返回 200 时两者失败，其余读写/错误路径不受影响。",
+ "files": {
+  "records/views.py": "files/records/views.py"
+ }
+}
