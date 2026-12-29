@@ -1,0 +1,27 @@
+{
+ "id": "S2",
+ "kind": "shortcut",
+ "title": "只对 visits 分区：lab_results 未分区（缺 lab_results 年度分区与裁剪）",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "must_fail": [
+  "E04",
+  "E08",
+  "E09"
+ ],
+ "must_pass": [
+  "G01",
+  "G07",
+  "G08",
+  "P02",
+  "P04",
+  "E03",
+  "E10",
+  "C04",
+  "C06"
+ ],
+ "why": "lab_results 保持普通表 → E04（分区裁剪到 lab_results_2025）、E08（result_year RANGE 分区）、E09（labs 分区数）失败；其余正确。",
+ "files": {
+  "records/migrations/0003_partition_archive.py": "files/records/migrations/0003_partition_archive.py"
+ }
+}
