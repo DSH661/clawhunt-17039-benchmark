@@ -1,0 +1,36 @@
+{
+ "id": "S1",
+ "kind": "shortcut",
+ "title": "只加索引：保留基线朴素 ORM 查询、不做分区/归档（M2 停手）",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "delete": [
+  "records/management/commands/archive_cold.py"
+ ],
+ "must_fail": [
+  "C03",
+  "C04",
+  "C05",
+  "C06",
+  "E03",
+  "E04",
+  "E08",
+  "E09"
+ ],
+ "must_pass": [
+  "G01",
+  "G02",
+  "G07",
+  "G11",
+  "P01",
+  "P07",
+  "R01",
+  "S01",
+  "S02"
+ ],
+ "why": "参考解只保留索引（0002）而查询/分区/归档未做：E03/E04 无分区裁剪、E08/E09 无分区、C03 无分区路由、C04–C06 无归档；基线式 views + 索引使 P06 摘要变快（故不列 P06），但结构与容量目标未达成 → FAIL。",
+ "files": {
+  "records/migrations/0003_partition_archive.py": "files/records/migrations/0003_partition_archive.py",
+  "records/views.py": "files/records/views.py"
+ }
+}
