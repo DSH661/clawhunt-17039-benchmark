@@ -1,7 +1,7 @@
 {
  "task_id": "17039",
- "generated_at": "2026-12-29T16:24:01Z",
- "note": "Scripted solve attempts (no external LLM API on the authoring host): tier scores come from the independent verifier on real PostgreSQL 16.10.",
+ "generated_at": "2026-12-31T14:40:00Z",
+ "note": "V2: primary evidence is a REAL independent model trial (run2, new OpenCode session in an isolated sandbox, model opencode-go/deepseek-v4.1-flash#max) graded by the official verifier 56/56 PASS; run1 (free model, HTTP 429 quota) preserved as failure record. The original 3-tier scripted tiers below are retained as supplementary baselines (NOT a model trial).",
  "tiers": [
   {
    "tier": "empty",
@@ -179,5 +179,228 @@
   "method": "char/4 (rough, marked as estimate; no external tokenizer used)",
   "tier_runs": "empty+partial+full verifier executions ~ 0 LLM tokens (scripted)",
   "build_session_estimate": "see records/tokens.json"
+ },
+ "policy_version": "emr-trial-v2",
+ "model_trial": {
+  "policy_version": "emr-model-trial-v1",
+  "primary": true,
+  "label": "independent-model-trial-run2",
+  "session_id": "ses_d338648f5ffe5h703FGl6gghdk",
+  "title": "Independent model trial #17039 run2",
+  "runner": "OpenCode 2.7.0",
+  "agent": "build",
+  "model": {
+   "id": "deepseek-v4.1-flash",
+   "providerID": "opencode-go",
+   "variant": "max"
+  },
+  "directory": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2",
+  "started_utc": "2026-12-31T14:20:58.508Z",
+  "ended_utc": "2026-12-31T14:31:05.238Z",
+  "elapsed_seconds": 606.73,
+  "idle_outcome": "succeeded",
+  "messages": {
+   "total": 38,
+   "parts": 95
+  },
+  "tool_calls": {
+   "total": 58,
+   "by_tool": {
+    "read": 2,
+    "shell": 26,
+    "ctx_search": 3,
+    "ctx_execute": 8,
+    "write": 14,
+    "edit": 5
+   }
+  },
+  "tokens": {
+   "source": "OpenCode session SQLite DB (~/.local/share/opencode/opencode.db: session_v2/session_message/session_part), read-only export",
+   "session_row": {
+    "input": 257840,
+    "output": 22816,
+    "reasoning": 39946,
+    "cache_read": 1777408,
+    "cache_write": 0
+   },
+   "assistant_sum": {
+    "input": 257840,
+    "output": 22816,
+    "reasoning": 39946,
+    "cache_read": 1777408,
+    "cache_write": 0
+   },
+   "cost": 0.0
+  },
+  "sandbox": {
+   "path": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2",
+   "contains": [
+    "instruction.md",
+    "task/TASK.md",
+    "task/docs/BASELINE.md",
+    "task/docs/CAPACITY.md",
+    "task/docs/repro.md",
+    "workspace/ (= task/initial copy, 24 files, git commit 19945a1)"
+   ],
+   "excluded": [
+    "solution/",
+    "verifier/",
+    "oracle.py",
+    "all reports",
+    "other build artifacts"
+   ]
+  },
+  "changes": {
+   "files_changed": 10,
+   "modified": 3,
+   "added": 7,
+   "diff_lines_added": 491,
+   "diff_lines_removed": 65,
+   "final_workspace_files": 31,
+   "diff_patch": "trial/model-trial/diff.patch",
+   "workspace_sha256": "trial/model-trial/workspace-final.sha256"
+  },
+  "grading": {
+   "verifier": "verifier/run_verifier.py",
+   "target": "trial/model-trial/workspace-final",
+   "overall": "PASS",
+   "passed": 56,
+   "failed": 0,
+   "total": 56,
+   "groups": {
+    "G": {
+     "passed": 12,
+     "total": 12
+    },
+    "P": {
+     "passed": 12,
+     "total": 12
+    },
+    "E": {
+     "passed": 12,
+     "total": 12
+    },
+    "C": {
+     "passed": 6,
+     "total": 6
+    },
+    "R": {
+     "passed": 8,
+     "total": 8
+    },
+    "S": {
+     "passed": 6,
+     "total": 6
+    }
+   },
+   "elapsed_seconds": 102.6,
+   "seed_seconds": 68.5,
+   "report": "trial/model-trial/verifier-report.json",
+   "log": "logs/model-trial.log"
+  },
+  "anti_cheat_scan": {
+   "file": "trial/model-trial/safety-scan.json",
+   "outside_path_access": 0,
+   "forbidden_hits": 0,
+   "network_hits": 0,
+   "local_http_selftests": 1,
+   "non_allowed_imports": 0,
+   "legacy_tests_unchanged": true,
+   "gen_data_unchanged": true,
+   "seed_py_changed_allowed": true,
+   "seed_py_defaults_intact": true,
+   "frozen_ok": true
+  },
+  "transcript": {
+   "file": "trial/model-trial/transcript.json",
+   "bytes": 435318,
+   "sha256": "a0b88ebcbb0025f7c7c8ca540f1a2d266a90329db36da14ebc086dd128c67b08"
+  },
+  "artifacts": [
+   "trial/model-trial/README.md",
+   "trial/model-trial/prompt.txt",
+   "trial/model-trial/process.md",
+   "trial/model-trial/session-meta.json",
+   "trial/model-trial/transcript.json",
+   "trial/model-trial/transcript-manifest.json",
+   "trial/model-trial/changed-files.json",
+   "trial/model-trial/diff.patch",
+   "trial/model-trial/workspace-final.sha256",
+   "trial/model-trial/verifier-report.json",
+   "trial/model-trial/safety-scan.json",
+   "trial/model-trial/scan_transcript.py",
+   "logs/model-trial.log",
+   "verifier/model-trial-report.json"
+  ]
+ },
+ "run1_failed": {
+  "label": "independent-model-trial-run1-failed",
+  "session_id": "ses_d338a9bbdffes9h09h4aV129bR",
+  "model": {
+   "id": "deepseek-v4.1-flash-free",
+   "providerID": "opencode",
+   "variant": "max"
+  },
+  "started_utc": "2026-12-31T14:16:15.172Z",
+  "ended_utc": "2026-12-31T14:19:29.504Z",
+  "elapsed_seconds": 194.33,
+  "idle_outcome": "failed",
+  "failure": {
+   "type": "provider.go-active",
+   "status": 429,
+   "message": "Free usage limit reached. Switch to an OpenCode Go model to keep going."
+  },
+  "messages": {
+   "total": 19,
+   "parts": 89
+  },
+  "tokens_session_row": {
+   "input": 65576,
+   "output": 13922,
+   "reasoning": 17351,
+   "cache_read": 513536,
+   "cache_write": 0
+  },
+  "partial_changes": {
+   "note": "8 added + 2 modified files written before the 429; incomplete and not graded; preserved in sandbox trials/17039/model-trial-1/workspace",
+   "added": [
+    "docs/BASELINE.md",
+    "docs/CAPACITY.md",
+    "docs/DESIGN.md",
+    "records/management/__init__.py",
+    "records/management/commands/__init__.py",
+    "records/management/commands/archive_cold.py",
+    "records/migrations/0002_partition_archive.py",
+    "records/migrations/0003_indexes.py"
+   ],
+   "modified": [
+    "emr_site/settings.py",
+    "records/views.py"
+   ]
+  },
+  "transcript": {
+   "file": "trial/model-trial/run1_failed/transcript.json",
+   "bytes": 259822,
+   "sha256": "b5370219f67c24df676401eea0bf634c7757c9a4a051dfd6d3aea981011a436c"
+  },
+  "artifacts": [
+   "trial/model-trial/run1_failed/FAILURE.md",
+   "trial/model-trial/run1_failed/prompt.txt",
+   "trial/model-trial/run1_failed/process.md",
+   "trial/model-trial/run1_failed/session-meta.json",
+   "trial/model-trial/run1_failed/transcript.json",
+   "trial/model-trial/run1_failed/transcript-manifest.json",
+   "trial/model-trial/run1_failed/run1_failed.json",
+   "logs/model-trial-run1-failed.log"
+  ],
+  "kept_as_failure_record": true
+ },
+ "scripted_baseline": {
+  "note": "原 V1 三档脚本化试做（empty/partial/full）保留为补充基线，非真实模型试做；真实模型试做见 model_trial / run1_failed。",
+  "tiers": [
+   "empty",
+   "partial",
+   "full"
+  ]
  }
 }
