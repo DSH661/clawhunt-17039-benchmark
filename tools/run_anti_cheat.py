@@ -47,6 +47,21 @@ def main():
     rep = json.loads(rd("verifier/report.json") or "{}")
     ids = [c.get("id") for c in rep.get("checks", [])]
     add("A14", "reference report has exact 56 unique check ids, all ok", len(ids) == 56 and len(set(ids)) == 56 and all(c.get("ok") for c in rep.get("checks", [])) and rep.get("summary", {}).get("passed") == 56, f"ids={len(ids)} unique={len(set(ids))}")
+    mt_meta = json.loads(rd("trial/model-trial/session-meta.json") or "{}")
+    mt_rep = json.loads(rd("trial/model-trial/verifier-report.json") or "{}")
+    mt_manifest = json.loads(rd("trial/model-trial/transcript-manifest.json") or "{}")
+    tr_sha = sha("trial/model-trial/transcript.json")
+    add("A15", "real independent model trial recorded: run2 transcript sha matches manifest, session succeeded, verifier 56/56 PASS",
+        tr_sha == mt_manifest.get("transcript_sha256_full") and mt_meta.get("idle_outcome") == "succeeded"
+        and (mt_meta.get("model") or {}).get("providerID") == "opencode-go" and mt_rep.get("summary", {}).get("passed") == 56
+        and mt_rep.get("summary", {}).get("failed") == 0 and len(mt_rep.get("checks", [])) == 56,
+        f"session={mt_meta.get('session_id')} sha_ok={tr_sha == mt_manifest.get('transcript_sha256_full')} model={(mt_meta.get('model') or {}).get('providerID')}/{(mt_meta.get('model') or {}).get('id')} passed={mt_rep.get('summary', {}).get('passed')}/56")
+    sc = json.loads(rd("trial/model-trial/safety-scan.json") or "{}")
+    rf = json.loads(rd("trial/model-trial/run1_failed/run1_failed.json") or "{}")
+    add("A16", "model-trial anti-cheat scan clean (0 outside/forbidden/network/imports) and run1 failure record kept",
+        not sc.get("outside_path_access") and not sc.get("forbidden_hits") and not sc.get("network_hits") and sc.get("non_allowed_imports_count") == 0
+        and sc.get("legacy_unchanged") and sc.get("frozen_ok") and rf.get("idle_outcome") == "failed" and "429" in str(rf.get("failure")),
+        f"outside={len(sc.get('outside_path_access') or [])} forbidden={len(sc.get('forbidden_hits') or [])} network={len(sc.get('network_hits') or [])} imports={sc.get('non_allowed_imports_count')} legacy_ok={sc.get('legacy_unchanged')} frozen_ok={sc.get('frozen_ok')} run1_failure_kept={rf.get('idle_outcome') == 'failed'}")
     ok_n = sum(1 for c in checks if c["pass"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"task_id": "17039", "total": len(checks), "passed": ok_n, "all_pass": ok_n == len(checks), "checks": checks}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
