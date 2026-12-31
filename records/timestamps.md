@@ -24,3 +24,11 @@
 - mutation suite 12 mutants (small-scale verifier)：**445.5 s**（tools/mutate_tests.py (12 mutants at EMR_VERIFY_SCALE=small, incl. M04 rerun)）
 
 总墙钟（首个阶段到打包完成）：7210.8 秒（2.00 小时）。
+
+## V2 真实模型试做（rework 修订）时间戳（UTC）
+
+| 阶段 | 开始（UTC） | 完成（UTC） | 耗时 | 说明 |
+|---|---|---|---:|---|
+| S12 独立模型试做 run1（失败记录） | 2026-12-31T14:16:15.172Z | 2026-12-31T14:19:29.504Z | 194.33 s | 免费模型 opencode/deepseek-v4.1-flash-free，HTTP 429 配额中断；8 增 2 改部分改动保留，未判分 |
+| S13 独立模型试做 run2（主记录） | 2026-12-31T14:20:58.508Z | 2026-12-31T14:31:05.238Z | 606.73 s | 新会话沙箱 model-trial-2，opencode-go/deepseek-v4.1-flash#max，38 消息 / 95 parts / 58 次工具调用 |
+| S14 模型最终 workspace 独立判分 | 2026-12-31T14:32:03Z | 2026-12-31T14:34:46Z | 102.6 s | 官方 verifier 56/56 PASS（seed 68.5 s） |
