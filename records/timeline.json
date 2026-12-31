@@ -102,6 +102,35 @@
    "wait_seconds": 0.0
   },
   {
+   "stage": "S12_rework_v2_trial_run1_failed",
+   "description": "独立模型试做 run1（免费模型 opencode/deepseek-v4.1-flash-free，HTTP 429 配额中断，保留失败记录）",
+   "artifact": "trial/model-trial/run1_failed/FAILURE.md",
+   "started_at": "2026-12-31T14:16:15.172Z",
+   "completed_at": "2026-12-31T14:19:29.504Z",
+   "epoch": 1798726769.5,
+   "elapsed_from_prev_s": 0.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "S13_rework_v2_trial_run2",
+   "description": "独立模型试做 run2（新会话沙箱，opencode-go/deepseek-v4.1-flash#max，成功）",
+   "artifact": "trial/model-trial/transcript.json",
+   "started_at": "2026-12-31T14:20:58.508Z",
+   "completed_at": "2026-12-31T14:31:05.238Z",
+   "epoch": 1798727465.2,
+   "elapsed_from_prev_s": 89.0,
+   "wait_seconds": 0.0
+  },
+  {
+   "stage": "S14_rework_v2_model_trial_verifier",
+   "description": "官方独立判分器对模型最终 workspace 判分：56/56 PASS（102.6 s，seed 68.5 s）",
+   "artifact": "trial/model-trial/verifier-report.json",
+   "completed_at": "2026-12-31T14:34:46Z",
+   "epoch": 1798727686.0,
+   "elapsed_from_prev_s": 220.8,
+   "wait_seconds": 0.0
+  },
+  {
    "stage": "WAITS",
    "description": "engineered/observed waits (seconds)",
    "waits": [
@@ -143,7 +172,8 @@
    ]
   }
  ],
- "total_wall_seconds": 7210.8,
- "total_wall_hours": 2.0,
- "note": "timestamps from real artifact mtimes on the authoring host (UTC); waits from verifier evidence"
+ "total_wall_seconds": 173530.3,
+ "total_wall_hours": 48.2,
+ "note": "timestamps from real artifact mtimes on the authoring host (UTC); waits from verifier evidence; V2 stages S12-S14 record the real independent model trial (rework v2) with UTC timestamps from the OpenCode session DB and verifier log",
+ "policy_version": "emr-timeline-v2"
 }
