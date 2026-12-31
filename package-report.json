@@ -219,7 +219,7 @@
   "verification": {
    "checks": [
     {
-     "detail": "items=30 cats=['交付', '功能', '定量', '来源', '视觉']",
+     "detail": "items=32 cats=['交付', '功能', '定量', '来源', '视觉']",
      "item": "rubric.json: >=25 yes/no items covering 视觉/功能/定量 with method+evidence",
      "ok": true
     },
