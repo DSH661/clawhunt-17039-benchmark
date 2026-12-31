@@ -1,7 +1,7 @@
 {
  "task_id": "17039",
- "total": 14,
- "passed": 14,
+ "total": 16,
+ "passed": 16,
  "all_pass": true,
  "checks": [
   {
@@ -87,6 +87,18 @@
    "check": "reference report has exact 56 unique check ids, all ok",
    "pass": true,
    "evidence": "ids=56 unique=56"
+  },
+  {
+   "id": "A15",
+   "check": "real independent model trial recorded: run2 transcript sha matches manifest, session succeeded, verifier 56/56 PASS",
+   "pass": true,
+   "evidence": "session=ses_d338648f5ffe5h703FGl6gghdk sha_ok=True model=opencode-go/deepseek-v4.1-flash passed=56/56"
+  },
+  {
+   "id": "A16",
+   "check": "model-trial anti-cheat scan clean (0 outside/forbidden/network/imports) and run1 failure record kept",
+   "pass": true,
+   "evidence": "outside=0 forbidden=0 network=0 imports=0 legacy_ok=True frozen_ok=True run1_failure_kept=True"
   }
  ]
 }
