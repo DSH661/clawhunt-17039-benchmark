@@ -1,6 +1,6 @@
 # 验收 rubric（#17039 EMR 病历调阅性能与容量工程）
 
-共 30 条，全部为**是/否**判定；全部为「是」方可通过验收。
+共 32 条，全部为**是/否**判定；全部为「是」方可通过验收（V2 增加真实独立模型试做与反作弊审计两条）。
 
 | ID | 类别 | 达标条件（是/否） | 判定方法 | 证据 |
 |---|---|---|---|---|
@@ -30,7 +30,9 @@
 | R24 | 定量 | 证词一致性：G01 计数 100000/1000000/1500000、DB 大小 289→849 MB、seed 39.0→97.4 s | verifier G01 与 docs/BASELINE、BENCHMARKS | logs/verifier-*.log |
 | R25 | 交付 | Harbor 布局齐全：task.toml/instruction.md/environment/solution/tests + 标准题包 | check_package 4/4 parts | package-report.json |
 | R26 | 交付 | 里程碑拆解 M1–M5 + DAG + 5 个可执行检查点全部 OK | logs/milestones.log | milestones/ |
-| R27 | 交付 | 试做三档记录（empty FAIL / partial FAIL / full PASS）+ 时间戳/等待/token 记录 | trial/、records/ | trial/trial.json、records/timeline.json |
+| R27 | 交付 | 试做记录完整：V2 真实独立模型试做 run2（新会话沙箱，opencode-go/deepseek-v4.1-flash#max，判分 56/56 PASS）+ run1 失败记录（免费模型 429 中转保留）+ 原三档脚本化补充基线 + 时间戳/等待/token 实测记录 | trial/trial.json、trial/model-trial/、records/timeline.json、tokens.json | trial/model-trial/verifier-report.json、safety-scan.json、run1_failed/ |
 | R28 | 交付 | 反作弊审计 14 项全 pass（判分器不 import 目标、临时库、oracle 独立等） | audit/anti_cheat_checks.json | audit/ |
 | R29 | 来源 | LICENSE 为 MIT 并含中英文 AI 训练/评测/改写授权；SOURCES 声明原创与 100% 合成数据、无真实数据/凭证/PII | check_package provenance + 人工抽检 | LICENSE、SOURCES.md |
 | R30 | 来源 | 不重复性声明与第三方清单齐全；不随包分发第三方代码/素材 | check_package + UNIQUENESS/THIRD-PARTY | UNIQUENESS.md、THIRD-PARTY.md |
+| R31 | 定量 | 真实独立模型试做可核验：新会话沙箱（无参考解/判分器）由独立模型自主完成改造，官方 verifier 事后判分 56/56 PASS（102.6 s），transcript sha256 与 manifest 一致、diff.patch 可逐字节重建 workspace-final | trial/model-trial/{session-meta,transcript,transcript-manifest,changed-files,diff.patch,workspace-final.sha256,verifier-report}.json | trial/model-trial/README.md §3–§4 |
+| R32 | 定量 | 模型试做反作弊审计与失败记录：safety-scan 显示沙箱外路径 0 / 禁用路径 0 / 联网 0 / 非允许依赖 0，遗留契约与 gen_data.py 逐字节未改；run1 免费模型 429 失败记录完整保留 | trial/model-trial/safety-scan.json、run1_failed/；tools/run_anti_cheat.py A15/A16 | audit/anti_cheat_checks.json 16/16 pass |
