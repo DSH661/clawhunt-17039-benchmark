@@ -12,4 +12,6 @@
 [PASS] A12 no credentials / private keys / tokens embedded in package sources | pattern hits=0
 [PASS] A13 dataset is synthetic: gen_data generates names/values deterministically (no real patient records) | synthetic generator + SOURCES.md
 [PASS] A14 reference report has exact 56 unique check ids, all ok | ids=56 unique=56
-ANTI_CHEAT 14/14 OK
+[PASS] A15 real independent model trial recorded: run2 transcript sha matches manifest, session succeeded, verifier 56/56 PASS | session=ses_d338648f5ffe5h703FGl6gghdk sha_ok=True model=opencode-go/deepseek-v4.1-flash passed=56/56
+[PASS] A16 model-trial anti-cheat scan clean (0 outside/forbidden/network/imports) and run1 failure record kept | outside=0 forbidden=0 network=0 imports=0 legacy_ok=True frozen_ok=True run1_failure_kept=True
+ANTI_CHEAT 16/16 OK
