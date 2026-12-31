@@ -1,0 +1,44 @@
+{
+ "session_id": "ses_d338648f5ffe5h703FGl6gghdk",
+ "title": "Independent model trial #17039 run2",
+ "directory": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2",
+ "agent": "build",
+ "model": {
+  "id": "deepseek-v4.1-flash",
+  "providerID": "opencode-go",
+  "variant": "max"
+ },
+ "time_created_utc": "2026-12-31T14:20:58.508Z",
+ "time_updated_utc": "2026-12-31T14:31:05.231Z",
+ "time_busy_utc": "2026-12-31T14:20:58.907Z",
+ "time_idle_utc": "2026-12-31T14:31:05.238Z",
+ "idle_outcome": "succeeded",
+ "tokens_session_row": {
+  "input": 257840,
+  "output": 22816,
+  "reasoning": 39946,
+  "cache_read": 1777408,
+  "cache_write": 0
+ },
+ "tokens_sum_assistant_messages": {
+  "input": 257840,
+  "output": 22816,
+  "reasoning": 39946,
+  "cache_read": 1777408,
+  "cache_write": 0
+ },
+ "cost": 0.0,
+ "message_count": 38,
+ "part_count": 95,
+ "tool_counts": {
+  "read": 2,
+  "shell": 26,
+  "ctx_search": 3,
+  "ctx_execute": 8,
+  "write": 14,
+  "edit": 5
+ },
+ "first_message_utc": "2026-12-31T14:20:58.914Z",
+ "last_message_utc": "2026-12-31T14:31:05.238Z",
+ "opencode_version": "2.7.0"
+}

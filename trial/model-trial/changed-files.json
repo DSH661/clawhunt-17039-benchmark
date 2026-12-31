@@ -1,0 +1,24 @@
+{
+ "baseline": "task/initial (commit f56c589 / 19945a1 sandbox copy)",
+ "added": [
+  "docs/BASELINE.md",
+  "docs/CAPACITY.md",
+  "docs/repro.md",
+  "records/management/__init__.py",
+  "records/management/commands/__init__.py",
+  "records/management/commands/archive_cold.py",
+  "records/migrations/0002_partition_archive_indexes.py"
+ ],
+ "modified": [
+  "emr_site/settings.py",
+  "records/views.py",
+  "scripts/seed.py"
+ ],
+ "removed": [],
+ "counts": {
+  "added": 7,
+  "modified": 3,
+  "removed": 0,
+  "total_files_final": 31
+ }
+}

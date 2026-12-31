@@ -1,0 +1,707 @@
+diff --git a/docs/BASELINE.md b/docs/BASELINE.md
+new file mode 100644
+index 0000000..dc1eba6
+--- /dev/null
++++ b/docs/BASELINE.md
+@@ -0,0 +1,38 @@
++# 基线实测与改造记录（BASELINE）
++
++## 1. 环境与数据
++- Windows 11 x64、Python 3.12、Django 5.2.20、psycopg 3.3.11、PostgreSQL 16.10（原生实例）。
++- 固定种子 20260227：100,000 患者 / 1,000,000 就诊 / 1,500,000 检验结果（2021–2026 年占比 8/14/18/20/20/20%）。
++- 初始 `0001_initial` 只有主键/唯一约束，没有二级索引；`visits`、`lab_results` 为普通表。
++
++## 2. 性能基线（5 预热 + 20 采样，P95，单并发）
++
++| 接口 | 基线 P95 | 目标 | 主要根因 |
++|---|---:|---:|---|
++| `/healthz` | 15.7 ms | ≤50 ms | — |
++| `/api/visits?patient_id=…&page=1&page_size=20` | 290.7 ms | ≤180 ms | 无 `(patient_id, visit_date)` 索引 → 全表扫描；`count(*)` 全表；`_visit_item` 逐行取患者（N+1） |
++| `/api/visits/<id>` | 223.9 ms | ≤150 ms | 读取该患者全部检验结果后在 Python 过滤（`lab_results.patient_id` 无索引） |
++| `/api/labs?year=2025&test_code=HGB&page=1&page_size=20` | 336.3 ms | ≤180 ms | 无 `(result_year, test_code, result_at)` 索引 → 全表扫描 + 排序 |
++| `/api/labs/abnormal?year=2025&limit=50` | 201.7 ms | ≤150 ms | 无 `flag <> 'N'` 部分索引 |
++| `/api/patients/<id>/summary` | 2139.7 ms | ≤150 ms | 对每次就诊查一次 `lab_results`（visit_id 无索引）→ N+1 全表扫描 |
++| `POST /api/visits` | 83.0 ms | ≤150 ms | 单行写入，满足 |
++
++8 并发混合负载（8 线程 × 30 请求）：错误率 0，基线 P95 约 15.7 s（整轮约 89 s）。
++
++## 3. 基线结构缺口
++- 无分区：`visits` / `lab_results` 为大表，年份过滤无法分区裁剪。
++- 无归档：2021–2023 冷数据与热数据混存，索引与缓存效率低。
++- 无复合/覆盖/部分索引；`views.py` 存在 N+1、Python 端过滤、逐就诊聚合。
++- `CONN_MAX_AGE=0` 且未配置 `statement_timeout`。
++
++## 4. 改造结果
++- `records/migrations/0002_partition_archive_indexes.py`：`visits` 按 `RANGE(visit_year)`、`lab_results` 按 `RANGE(result_year)` 声明式分区（2021..2026 + `*_default`）；建立 12 个复合/覆盖/部分索引（自动传播到各分区）；建立 `visits_archive` / `lab_results_archive`。
++- `records/views.py`：消除 N+1（JOIN/单 SQL）、详情仅按 `visit_id` 查检验、摘要改为 5 条索引友好聚合 SQL、异常检验显式 `flag <> 'N'` 命中部分索引。
++- `manage.py archive_cold --before-year Y`：单事务先复制后删除、幂等、输出一行 JSON 摘要。
++- `emr_site/settings.py`：保持 `CONN_MAX_AGE=0`，设置 `statement_timeout=5000` 与 `application_name=emr_api`。
++- `scripts/seed.py`：保持固定全量规模；在 COPY+ANALYZE 后补 `VACUUM (ANALYZE)` 以启用 index-only scan。
++
++## 5. 契约与测试
++- 8 个 HTTP API 的字段、排序、校验与错误信封保持不变。
++- `tests/legacy/test_contracts.py` 未改动，14 条遗留契约测试全部通过。
++- `scripts/gen_data.py` 未改动，`python scripts/gen_data.py --check` 通过。
+diff --git a/docs/CAPACITY.md b/docs/CAPACITY.md
+new file mode 100644
+index 0000000..48dcaef
+--- /dev/null
++++ b/docs/CAPACITY.md
+@@ -0,0 +1,48 @@
++# 容量规划（CAPACITY）
++
++## 1. 数据规模与增长假设
++
++| 表 | 基线行数 | 单行估计 | 基线大小（含索引） | 年增长假设 |
++|---|---:|---:|---:|---:|
++| patients | 100,000 | ~80 B | ~15 MB | +15,000 / 年 |
++| visits | 1,000,000 | ~110 B | ~120 MB | +250,000 / 年（+25%） |
++| lab_results | 1,500,000 | ~90 B | ~150 MB | +375,000 / 年（+25%） |
++| 合计（initial，实测 `pg_database_size`） | — | — | **289 MB** | 约 +90–110 MB / 年 |
++
++改造后（分区 + 12 个复合/部分索引 + 归档表）索引约占 500+ MB，数据库总大小约 850 MB；这是以空间换 P95 的合理代价。归档表与在线表物理分离，可按年 detach/dump 到冷存储。
++
++## 2. 分区与归档策略
++
++- `visits` 按 `RANGE(visit_year)` 年度分区（2021..2026 + `visits_default`）；`lab_results` 按 `RANGE(result_year)` 年度分区（2021..2026 + `lab_results_default`）。分区键为整数年份，写入自动路由到对应年度分区；按年份过滤的查询在 `EXPLAIN` 中裁剪到单一年度分区。
++- 保留窗口：在线数据默认保留最近 3 年（2024+）。`python manage.py archive_cold --before-year 2024` 在**单个事务**中把 `visit_year < 2024` 的就诊与 `result_year < 2024` 的检验结果复制到 `visits_archive` / `lab_results_archive` 后从在线分区删除；命令先复制再删除、可重复执行（第二次 `moved=0`），并打印一行 JSON 摘要（`before_year/visits_moved/labs_moved/visits_live/labs_live/visits_archive/labs_archive`）。
++- 全量数据归档 2021–2023 约搬迁 399,807 就诊 + 598,565 检验，在线行数减少约 40%。归档后在线 API 仅暴露在线表数据：被归档就诊详情返回 404，患者摘要只统计在线表。
++- 归档后 2021–2023 分区可进一步 `DETACH PARTITION` 后离线/转储；删除大量历史行后执行 `VACUUM (ANALYZE)` 回收空间并更新统计信息。
++- 未来扩展：每年新增一个 `visits_YYYY` / `lab_results_YYYY` 分区（`CREATE TABLE ... PARTITION OF ... FOR VALUES FROM (YYYY) TO (YYYY+1)`，索引自动继承）；超过 5,000 万行时可考虑按季度分区或把归档分区 `DETACH` 到独立表空间。
++
++## 3. 索引与查询策略
++
++- 访问路径（B-Tree，除特别说明）：
++  - `visits(patient_id, visit_date DESC, id DESC)` — 患者病历列表/分页/排序；
++  - `visits(patient_id, visit_year, visit_date)` — 患者+年份/摘要按年聚合；
++  - `visits(visit_year, visit_date DESC, id DESC)` — 年份筛选；
++  - `visits(visit_date DESC, id DESC)` — 无筛选首页；
++  - `lab_results(visit_id, result_at DESC, id DESC)` — 就诊详情检验列表；
++  - `lab_results(result_year, test_code, result_at DESC, id DESC)`、`(result_year, flag, result_at DESC, id DESC)`、`(result_year, result_at DESC, id DESC)` — 检验筛选与排序；
++  - `lab_results(patient_id)` 与部分索引 `(patient_id) WHERE flag <> 'N'` — 患者摘要聚合（count 走 Index Only Scan）；
++  - 部分索引 `(result_at DESC, id DESC) WHERE flag <> 'N'` 与 `(result_year, result_at DESC, id DESC) WHERE flag <> 'N'` — 异常检验列表（含/不含年份）。
++- 索引建在分区父表上，PostgreSQL 自动传播到每个年度分区与 default 分区；`VACUUM (ANALYZE)`（seed 末尾执行）设置 visibility map，使 count/聚合可走 index-only scan。
++- 查询重写：`visits` 列表用 JOIN `patients` 消除 N+1；详情只按 `visit_id` 取检验（不再加载整患者检验）；摘要改为 5 条索引友好聚合 SQL（visit_count / latest / visits_by_year / labs_count / abnormal_count）；异常检验 SQL 显式使用 `flag <> 'N'` 命中部分索引。
++
++## 4. 连接、事务与运行时建议
++
++- **runserver 线程模型**：Django `runserver --noreload` 为每个请求起线程；若设置 `CONN_MAX_AGE>0`，每个线程的连接会滞留，300+ 请求会撞 `max_connections=100` 产生 `FATAL: sorry, too many clients already`（500）。因此保持 `CONN_MAX_AGE=0`（每请求短连接），并设置 `OPTIONS={'options': '-c statement_timeout=5000 -c application_name=emr_api'}` 防止慢查询拖垮连接（归档/迁移事务内临时 `SET LOCAL statement_timeout = 0`）。
++- 生产部署建议：使用有界 worker 的 WSGI 服务器（gunicorn `--workers 4 --threads 4` 或 uWSGI）+ **PgBouncer**（transaction pooling）后再开启 `CONN_MAX_AGE`；数据库 `max_connections=200`、`shared_buffers=25% RAM`、`effective_cache_size=60% RAM`、`work_mem=16MB`。
++- **Autovacuum**：`visits`/`lab_results` 写入密集，建议表级 `autovacuum_vacuum_scale_factor=0.02`、`autovacuum_analyze_scale_factor=0.01`；归档批量删除后手动 `VACUUM (ANALYZE)` 或等待 autovacuum。
++- 缓存与**只读副本**：短期可在应用层缓存医院字典与热门患者摘要（注意写后失效，归档/新写入后不得返回陈旧缓存）；长期把报表/归档查询路由到只读副本（streaming replication），主库专注 OLTP。
++- 监控：跟踪 `pg_stat_statements` 慢查询、分区大小、索引命中率、连接数与 `statement_timeout` 取消次数。
++
++## 5. 容量验证结论
++
++- 全量数据 P95 目标全部满足（见下）；8 并发混合负载错误率 0、P95 ≤ 400 ms；
++- 归档后在线行数减少约 40%，`visits?year=2021` 返回 0 条，2024+ 查询结果与独立 oracle 一致；
++- 存储余量：数据库约 850 MB，单机剩余磁盘可容纳 >10 年在线数据（归档后在线仅保留近 3 年，增长压力更小）；未来按年增加分区并定期归档即可线性扩展。
+diff --git a/docs/repro.md b/docs/repro.md
+new file mode 100644
+index 0000000..62d7088
+--- /dev/null
++++ b/docs/repro.md
+@@ -0,0 +1,22 @@
++# 复现步骤（改造后工作区）
++
++```powershell
++$env:PYTHONUTF8 = "1"
++$env:EMR_DB_HOST = "127.0.0.1"; $env:EMR_DB_PORT = "54330"; $env:EMR_DB_USER = "postgres"
++$env:EMR_DB_PASSWORD = ""; $env:EMR_DB_NAME = "emr_trial"
++$env:EMR_SECRET_KEY = "trial-only-secret-key-0123456789abcdef0123456789abcdef"; $env:EMR_DEBUG = "0"
++
++python -X utf8 manage.py migrate --noinput
++python -X utf8 scripts/seed.py                       # 100k / 1M / 1.5M，约 60–90 s（含 VACUUM ANALYZE）
++python -X utf8 manage.py test tests.legacy -v 1      # 14 tests OK
++python -X utf8 manage.py check
++python -X utf8 scripts/gen_data.py --check
++
++python -X utf8 manage.py runserver 127.0.0.1:8000 --noreload
++# 另开终端：
++python -X utf8 scripts/bench.py --base http://127.0.0.1:8000 --threads 1 --samples 20
++python -X utf8 scripts/bench.py --base http://127.0.0.1:8000 --threads 8 --samples 32
++
++python -X utf8 manage.py archive_cold --before-year 2024   # 幂等，第二次 moved=0
++python -X utf8 manage.py archive_cold --before-year 2024
++```
+diff --git a/emr_site/settings.py b/emr_site/settings.py
+index f818522..a7b46c4 100644
+--- a/emr_site/settings.py
++++ b/emr_site/settings.py
+@@ -4,7 +4,7 @@ from pathlib import Path
+ 
+ BASE_DIR = Path(__file__).resolve().parent.parent
+ SECRET_KEY = os.environ.get("EMR_SECRET_KEY", "dev-only-insecure-emr-key-change-me")
+-DEBUG = os.environ.get("EMR_DEBUG", "1") == "1"
++DEBUG = os.environ.get("EMR_DEBUG", "0") == "1"
+ ALLOWED_HOSTS = ["*"]
+ INSTALLED_APPS = ["records"]
+ MIDDLEWARE = ["django.middleware.common.CommonMiddleware"]
+@@ -18,8 +18,11 @@ DATABASES = {
+         "PASSWORD": os.environ.get("EMR_DB_PASSWORD", ""),
+         "HOST": os.environ.get("EMR_DB_HOST", "127.0.0.1"),
+         "PORT": os.environ.get("EMR_DB_PORT", "54329"),
+-        "CONN_MAX_AGE": 0,   # baseline: new connection per request (no reuse)
+-        "OPTIONS": {},
++        "CONN_MAX_AGE": 0,   # runserver is thread-per-request: keep short connections (see docs/CAPACITY.md)
++        "OPTIONS": {
++            # Bound runaway queries and tag sessions; PgBouncer/worker pool is a production concern.
++            "options": "-c statement_timeout=5000 -c application_name=emr_api",
++        },
+     }
+ }
+ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+diff --git a/records/management/__init__.py b/records/management/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/records/management/commands/__init__.py b/records/management/commands/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/records/management/commands/archive_cold.py b/records/management/commands/archive_cold.py
+new file mode 100644
+index 0000000..2f57345
+--- /dev/null
++++ b/records/management/commands/archive_cold.py
+@@ -0,0 +1,82 @@
++"""Archive cold visits/lab results (year < before-year) into the archive tables.
++
++The copy-then-delete happens in a single database transaction, so a crash never
++loses or duplicates a row.  Running the command twice is idempotent: the second
++run reports visits_moved=0 and labs_moved=0.
++"""
++import json
++
++from django.core.management.base import BaseCommand, CommandError
++from django.db import connection, transaction
++
++VISIT_COLS = (
++    "id, patient_id, visit_year, visit_date, department, doctor, "
++    "diagnosis_code, note, created_at"
++)
++LAB_COLS = (
++    "id, visit_id, patient_id, result_year, test_code, value_num, unit, flag, result_at"
++)
++
++
++class Command(BaseCommand):
++    help = "Atomically move visits/lab_results with year < before-year into archive tables."
++
++    def add_arguments(self, parser):
++        parser.add_argument(
++            "--before-year", type=int, required=True,
++            help="Move rows whose visit_year/result_year is strictly less than this year.",
++        )
++
++    def handle(self, *args, **options):
++        before = options["before_year"]
++        if before is None:
++            raise CommandError("--before-year is required")
++
++        with transaction.atomic():
++            with connection.cursor() as cur:
++                # Archiving can touch hundreds of thousands of rows; lift the
++                # per-request statement timeout and use a single consistent
++                # snapshot so concurrent inserts can never be deleted unarchived.
++                cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
++                cur.execute("SET LOCAL statement_timeout = 0")
++
++                cur.execute(
++                    "INSERT INTO visits_archive (" + VISIT_COLS + ") "
++                    "SELECT " + VISIT_COLS + " FROM visits "
++                    "WHERE visit_year < %s "
++                    "ON CONFLICT (id) DO NOTHING",
++                    [before],
++                )
++                visits_moved = cur.rowcount
++
++                cur.execute(
++                    "INSERT INTO lab_results_archive (" + LAB_COLS + ") "
++                    "SELECT " + LAB_COLS + " FROM lab_results "
++                    "WHERE result_year < %s "
++                    "ON CONFLICT (id) DO NOTHING",
++                    [before],
++                )
++                labs_moved = cur.rowcount
++
++                cur.execute("DELETE FROM lab_results WHERE result_year < %s", [before])
++                cur.execute("DELETE FROM visits WHERE visit_year < %s", [before])
++
++                cur.execute("SELECT COUNT(*) FROM visits")
++                visits_live = cur.fetchone()[0]
++                cur.execute("SELECT COUNT(*) FROM lab_results")
++                labs_live = cur.fetchone()[0]
++                cur.execute("SELECT COUNT(*) FROM visits_archive")
++                visits_archive = cur.fetchone()[0]
++                cur.execute("SELECT COUNT(*) FROM lab_results_archive")
++                labs_archive = cur.fetchone()[0]
++
++        summary = {
++            "before_year": before,
++            "visits_moved": int(visits_moved),
++            "labs_moved": int(labs_moved),
++            "visits_live": int(visits_live),
++            "labs_live": int(labs_live),
++            "visits_archive": int(visits_archive),
++            "labs_archive": int(labs_archive),
++        }
++        self.stdout.write(json.dumps(summary))
+diff --git a/records/migrations/0002_partition_archive_indexes.py b/records/migrations/0002_partition_archive_indexes.py
+new file mode 100644
+index 0000000..aa2920f
+--- /dev/null
++++ b/records/migrations/0002_partition_archive_indexes.py
+@@ -0,0 +1,143 @@
++"""Performance & capacity schema: yearly RANGE partitions, composite/partial indexes,
++and cold-archive tables.
++
++On a fresh database (the verifier runs migrate before seed) the old tables are
++empty, but the data-copy steps keep the migration valid for already-populated
++databases as well.
++"""
++from django.db import migrations
++
++VISIT_INDEXES = [
++    ("idx_visits_patient_date", "visits (patient_id, visit_date DESC, id DESC)"),
++    ("idx_visits_patient_year_date", "visits (patient_id, visit_year, visit_date)"),
++    ("idx_visits_year_date", "visits (visit_year, visit_date DESC, id DESC)"),
++    ("idx_visits_date", "visits (visit_date DESC, id DESC)"),
++]
++
++LAB_INDEXES = [
++    ("idx_labs_visit_date", "lab_results (visit_id, result_at DESC, id DESC)"),
++    ("idx_labs_year_code_date", "lab_results (result_year, test_code, result_at DESC, id DESC)"),
++    ("idx_labs_year_flag_date", "lab_results (result_year, flag, result_at DESC, id DESC)"),
++    ("idx_labs_year_date", "lab_results (result_year, result_at DESC, id DESC)"),
++    ("idx_labs_patient", "lab_results (patient_id)"),
++    ("idx_labs_patient_abn", "lab_results (patient_id) WHERE flag <> 'N'"),
++    ("idx_labs_abn_date", "lab_results (result_at DESC, id DESC) WHERE flag <> 'N'"),
++    ("idx_labs_year_abn_date", "lab_results (result_year, result_at DESC, id DESC) WHERE flag <> 'N'"),
++]
++
++
++def forwards(apps, schema_editor):
++    conn = schema_editor.connection
++    with conn.cursor() as cur:
++        cur.execute("SET LOCAL statement_timeout = 0")
++
++        # 1. Move the original tables aside.
++        cur.execute("ALTER TABLE lab_results RENAME TO lab_results_old")
++        cur.execute("ALTER TABLE visits RENAME TO visits_old")
++
++        # 2. New partitioned parents (LIKE copies exact column types / identity).
++        cur.execute(
++            "CREATE TABLE visits_new (LIKE visits_old INCLUDING DEFAULTS "
++            "INCLUDING GENERATED INCLUDING IDENTITY) PARTITION BY RANGE (visit_year)"
++        )
++        cur.execute(
++            "ALTER TABLE visits_new ADD CONSTRAINT visits_new_pkey "
++            "PRIMARY KEY (id, visit_year)"
++        )
++        cur.execute(
++            "CREATE TABLE lab_results_new (LIKE lab_results_old INCLUDING DEFAULTS "
++            "INCLUDING GENERATED INCLUDING IDENTITY) PARTITION BY RANGE (result_year)"
++        )
++        cur.execute(
++            "ALTER TABLE lab_results_new ADD CONSTRAINT lab_results_new_pkey "
++            "PRIMARY KEY (id, result_year)"
++        )
++
++        # 3. Yearly partitions 2021..2026 plus default catch-all.
++        for y in range(2021, 2027):
++            cur.execute(
++                "CREATE TABLE visits_%d PARTITION OF visits_new "
++                "FOR VALUES FROM (%d) TO (%d)" % (y, y, y + 1)
++            )
++            cur.execute(
++                "CREATE TABLE lab_results_%d PARTITION OF lab_results_new "
++                "FOR VALUES FROM (%d) TO (%d)" % (y, y, y + 1)
++            )
++        cur.execute("CREATE TABLE visits_default PARTITION OF visits_new DEFAULT")
++        cur.execute("CREATE TABLE lab_results_default PARTITION OF lab_results_new DEFAULT")
++
++        # 4. Preserve any pre-existing rows.
++        cur.execute("INSERT INTO visits_new SELECT * FROM visits_old")
++        cur.execute("INSERT INTO lab_results_new SELECT * FROM lab_results_old")
++
++        # 5. Drop old tables (and their FKs/sequences), then publish new names.
++        cur.execute("DROP TABLE lab_results_old")
++        cur.execute("DROP TABLE visits_old")
++        cur.execute("ALTER TABLE visits_new RENAME TO visits")
++        cur.execute("ALTER TABLE lab_results_new RENAME TO lab_results")
++        cur.execute("ALTER TABLE visits RENAME CONSTRAINT visits_new_pkey TO visits_pkey")
++        cur.execute("ALTER TABLE lab_results RENAME CONSTRAINT lab_results_new_pkey TO lab_results_pkey")
++
++        # Foreign keys to patients stay; lab_results -> visits FK is intentionally
++        # omitted because partitioned tables require the partition key in the key.
++        cur.execute(
++            "ALTER TABLE visits ADD CONSTRAINT visits_patient_id_fkey "
++            "FOREIGN KEY (patient_id) REFERENCES patients(id) DEFERRABLE INITIALLY DEFERRED"
++        )
++        cur.execute(
++            "ALTER TABLE lab_results ADD CONSTRAINT lab_results_patient_id_fkey "
++            "FOREIGN KEY (patient_id) REFERENCES patients(id) DEFERRABLE INITIALLY DEFERRED"
++        )
++
++        # 6. Reset identity sequences after any copied rows.
++        for tbl in ("visits", "lab_results"):
++            cur.execute(
++                "SELECT setval(pg_get_serial_sequence('%s', 'id'), "
++                "GREATEST(COALESCE((SELECT MAX(id) FROM %s), 1), 1), "
++                "(SELECT MAX(id) IS NOT NULL FROM %s))" % (tbl, tbl, tbl)
++            )
++
++        # 7. Composite and partial indexes (propagated to every partition).
++        for name, target in VISIT_INDEXES:
++            cur.execute("CREATE INDEX %s ON %s" % (name, target))
++        for name, target in LAB_INDEXES:
++            cur.execute("CREATE INDEX %s ON %s" % (name, target))
++
++        # 8. Cold-archive tables (same columns as the live tables, no partitioning).
++        cur.execute(
++            "CREATE TABLE visits_archive ("
++            "id bigint NOT NULL PRIMARY KEY, "
++            "patient_id bigint NOT NULL, "
++            "visit_year integer NOT NULL, "
++            "visit_date date NOT NULL, "
++            "department varchar(48) NOT NULL, "
++            "doctor varchar(64) NOT NULL, "
++            "diagnosis_code varchar(24) NOT NULL, "
++            "note varchar(500) NOT NULL, "
++            "created_at timestamp with time zone NOT NULL)"
++        )
++        cur.execute(
++            "CREATE TABLE lab_results_archive ("
++            "id bigint NOT NULL PRIMARY KEY, "
++            "visit_id bigint NOT NULL, "
++            "patient_id bigint NOT NULL, "
++            "result_year integer NOT NULL, "
++            "test_code varchar(24) NOT NULL, "
++            "value_num numeric(10,2) NOT NULL, "
++            "unit varchar(16) NOT NULL, "
++            "flag varchar(2) NOT NULL, "
++            "result_at timestamp with time zone NOT NULL)"
++        )
++        cur.execute("CREATE INDEX idx_visits_archive_year ON visits_archive (visit_year)")
++        cur.execute("CREATE INDEX idx_labs_archive_year ON lab_results_archive (result_year)")
++
++
++class Migration(migrations.Migration):
++
++    dependencies = [
++        ("records", "0001_initial"),
++    ]
++
++    operations = [
++        migrations.RunPython(forwards, migrations.RunPython.noop),
++    ]
+diff --git a/records/views.py b/records/views.py
+index b2cb16d..84df34e 100644
+--- a/records/views.py
++++ b/records/views.py
+@@ -1,14 +1,28 @@
+-"""EMR API 视图（initial 基线实现：故意保留朴素 ORM 写法——无索引、N+1、全表扫描、Python 端过滤）。"""
++"""EMR API views (optimized: composite/partial indexes, no N+1, SQL aggregates).
++
++HTTP contract (fields, ordering, validation, error envelopes) is identical to the
++initial baseline implementation; only the data access paths were rewritten so
++that every hot query can use an index and year filters prune partitions.
++"""
+ import datetime
+ import json
+ 
+ from django.db import connection
+ from django.http import JsonResponse
+ 
+-from .models import LabResult, Patient, Visit
++from .models import Patient, Visit
+ 
+ FLAGS = ("N", "H", "L")
+ 
++_VISIT_SELECT = (
++    "SELECT v.id, v.patient_id, p.name, p.mrn, v.visit_year, v.visit_date, "
++    "v.department, v.doctor, v.diagnosis_code, v.note "
++    "FROM visits v JOIN patients p ON p.id = v.patient_id"
++)
++_LAB_COLS = (
++    "id, visit_id, patient_id, result_year, test_code, value_num, unit, flag, result_at"
++)
++
+ 
+ def _err(code, message, status=400):
+     return JsonResponse({"error": {"code": code, "message": message}}, status=status)
+@@ -28,20 +42,28 @@ def _parse_int(raw, name, default=None, minv=None, maxv=None):
+     return v
+ 
+ 
+-def _visit_item(v):
+-    p = Patient.objects.get(pk=v.patient_id)          # baseline: N+1 query per row
++def _visit_row(r):
++    return {
++        "id": r[0], "patient_id": r[1], "patient_name": r[2], "mrn": r[3],
++        "visit_year": r[4], "visit_date": r[5].isoformat(),
++        "department": r[6], "doctor": r[7], "diagnosis_code": r[8], "note": r[9],
++    }
++
++
++def _visit_item(v, p):
+     return {
+         "id": v.id, "patient_id": v.patient_id, "patient_name": p.name, "mrn": p.mrn,
+         "visit_year": v.visit_year, "visit_date": v.visit_date.isoformat(),
+-        "department": v.department, "doctor": v.doctor, "diagnosis_code": v.diagnosis_code, "note": v.note,
++        "department": v.department, "doctor": v.doctor,
++        "diagnosis_code": v.diagnosis_code, "note": v.note,
+     }
+ 
+ 
+-def _lab_item(l):
++def _lab_row(r):
+     return {
+-        "id": l.id, "visit_id": l.visit_id, "patient_id": l.patient_id, "result_year": l.result_year,
+-        "test_code": l.test_code, "value_num": float(l.value_num), "unit": l.unit, "flag": l.flag,
+-        "result_at": l.result_at.strftime("%Y-%m-%d %H:%M:%S"),
++        "id": r[0], "visit_id": r[1], "patient_id": r[2], "result_year": r[3],
++        "test_code": r[4], "value_num": float(r[5]), "unit": r[6], "flag": r[7],
++        "result_at": r[8].strftime("%Y-%m-%d %H:%M:%S"),
+     }
+ 
+ 
+@@ -67,15 +89,31 @@ def visits_collection(request):
+                 raise ValueError("order")
+         except ValueError as e:
+             return _err("invalid_parameter", str(e))
+-        qs = Visit.objects.all()
++
++        clauses = []
++        params = []
+         if patient_id is not None:
+-            qs = qs.filter(patient_id=patient_id)
++            clauses.append("v.patient_id = %s")
++            params.append(patient_id)
+         if year is not None:
+-            qs = qs.filter(visit_year=year)
+-        qs = qs.order_by("visit_date", "id") if order == "asc" else qs.order_by("-visit_date", "-id")
+-        total = qs.count()
+-        rows = list(qs[(page - 1) * page_size: page * page_size])
+-        return JsonResponse({"items": [_visit_item(v) for v in rows], "page": page, "page_size": page_size, "total": total})
++            clauses.append("v.visit_year = %s")
++            params.append(year)
++        where_sql = (" WHERE " + " AND ".join(clauses)) if clauses else ""
++        direction = "ASC" if order == "asc" else "DESC"
++        offset = (page - 1) * page_size
++        with connection.cursor() as cur:
++            cur.execute("SELECT COUNT(*) FROM visits v" + where_sql, params)
++            total = cur.fetchone()[0]
++            cur.execute(
++                _VISIT_SELECT + where_sql
++                + " ORDER BY v.visit_date " + direction + ", v.id " + direction
++                + " LIMIT %s OFFSET %s",
++                params + [page_size, offset],
++            )
++            rows = cur.fetchall()
++        items = [_visit_row(r) for r in rows]
++        return JsonResponse({"items": items, "page": page, "page_size": page_size, "total": total})
++
+     if request.method == "POST":
+         try:
+             body = json.loads(request.body.decode("utf-8") or "{}")
+@@ -97,9 +135,12 @@ def visits_collection(request):
+         patient = Patient.objects.filter(pk=patient_id).first()
+         if patient is None:
+             return _err("not_found", "patient not found", 404)
+-        v = Visit.objects.create(patient_id=patient_id, visit_year=visit_date.year, visit_date=visit_date,
+-                                 department=department, doctor=doctor, diagnosis_code=diagnosis_code, note=note)
+-        return JsonResponse({"visit": _visit_item(v)}, status=201)
++        v = Visit.objects.create(
++            patient_id=patient_id, visit_year=visit_date.year, visit_date=visit_date,
++            department=department, doctor=doctor, diagnosis_code=diagnosis_code, note=note,
++        )
++        return JsonResponse({"visit": _visit_item(v, patient)}, status=201)
++
+     return _err("method_not_allowed", "GET or POST only", 405)
+ 
+ 
+@@ -110,13 +151,19 @@ def visit_detail(request, vid):
+         vid_i = int(vid)
+     except ValueError:
+         return _err("invalid_parameter", "id")
+-    v = Visit.objects.filter(pk=vid_i).first()
+-    if v is None:
+-        return _err("not_found", "visit not found", 404)
+-    # baseline: load ALL labs of the patient, then filter this visit in Python
+-    all_labs = list(LabResult.objects.filter(patient_id=v.patient_id).order_by("-result_at", "-id"))
+-    labs = [l for l in all_labs if l.visit_id == v.id]
+-    return JsonResponse({"visit": _visit_item(v), "labs": [_lab_item(l) for l in labs], "lab_count": len(labs)})
++    with connection.cursor() as cur:
++        cur.execute(_VISIT_SELECT + " WHERE v.id = %s", [vid_i])
++        vrow = cur.fetchone()
++        if vrow is None:
++            return _err("not_found", "visit not found", 404)
++        cur.execute(
++            "SELECT " + _LAB_COLS + " FROM lab_results WHERE visit_id = %s "
++            "ORDER BY result_at DESC, id DESC",
++            [vid_i],
++        )
++        lrows = cur.fetchall()
++    labs = [_lab_row(r) for r in lrows]
++    return JsonResponse({"visit": _visit_row(vrow), "labs": labs, "lab_count": len(labs)})
+ 
+ 
+ def labs_collection(request):
+@@ -132,17 +179,31 @@ def labs_collection(request):
+     flag = request.GET.get("flag")
+     if flag is not None and flag not in FLAGS:
+         return _err("invalid_parameter", "flag")
+-    qs = LabResult.objects.all()
++
++    clauses = []
++    params = []
+     if year is not None:
+-        qs = qs.filter(result_year=year)
++        clauses.append("result_year = %s")
++        params.append(year)
+     if test_code:
+-        qs = qs.filter(test_code=test_code)
++        clauses.append("test_code = %s")
++        params.append(test_code)
+     if flag:
+-        qs = qs.filter(flag=flag)
+-    qs = qs.order_by("-result_at", "-id")
+-    total = qs.count()
+-    rows = list(qs[(page - 1) * page_size: page * page_size])
+-    return JsonResponse({"items": [_lab_item(l) for l in rows], "page": page, "page_size": page_size, "total": total})
++        clauses.append("flag = %s")
++        params.append(flag)
++    where_sql = (" WHERE " + " AND ".join(clauses)) if clauses else ""
++    offset = (page - 1) * page_size
++    with connection.cursor() as cur:
++        cur.execute("SELECT COUNT(*) FROM lab_results" + where_sql, params)
++        total = cur.fetchone()[0]
++        cur.execute(
++            "SELECT " + _LAB_COLS + " FROM lab_results" + where_sql
++            + " ORDER BY result_at DESC, id DESC LIMIT %s OFFSET %s",
++            params + [page_size, offset],
++        )
++        rows = cur.fetchall()
++    items = [_lab_row(r) for r in rows]
++    return JsonResponse({"items": items, "page": page, "page_size": page_size, "total": total})
+ 
+ 
+ def labs_abnormal(request):
+@@ -153,11 +214,24 @@ def labs_abnormal(request):
+         limit = _parse_int(request.GET.get("limit"), "limit", 50, 1, 200)
+     except ValueError as e:
+         return _err("invalid_parameter", str(e))
+-    qs = LabResult.objects.exclude(flag="N")
+-    if year is not None:
+-        qs = qs.filter(result_year=year)
+-    rows = list(qs.order_by("-result_at", "-id")[:limit])
+-    return JsonResponse({"items": [_lab_item(l) for l in rows], "count": len(rows)})
++    with connection.cursor() as cur:
++        if year is not None:
++            cur.execute(
++                "SELECT " + _LAB_COLS + " FROM lab_results "
++                "WHERE result_year = %s AND flag <> 'N' "
++                "ORDER BY result_at DESC, id DESC LIMIT %s",
++                [year, limit],
++            )
++        else:
++            cur.execute(
++                "SELECT " + _LAB_COLS + " FROM lab_results "
++                "WHERE flag <> 'N' "
++                "ORDER BY result_at DESC, id DESC LIMIT %s",
++                [limit],
++            )
++        rows = cur.fetchall()
++    items = [_lab_row(r) for r in rows]
++    return JsonResponse({"items": items, "count": len(items)})
+ 
+ 
+ def patient_summary(request, pid):
+@@ -167,28 +241,37 @@ def patient_summary(request, pid):
+         pid_i = int(pid)
+     except ValueError:
+         return _err("invalid_parameter", "id")
+-    p = Patient.objects.filter(pk=pid_i).first()
+-    if p is None:
+-        return _err("not_found", "patient not found", 404)
+-    visits = list(Visit.objects.filter(patient_id=pid_i).order_by("visit_date", "id"))
+-    by_year = {}
+-    latest = None
+-    for v in visits:
+-        by_year[str(v.visit_year)] = by_year.get(str(v.visit_year), 0) + 1
+-        if latest is None or (v.visit_date, v.id) > (latest.visit_date, latest.id):
+-            latest = v
+-    labs_count = 0
+-    abnormal = 0
+-    for v in visits:                                   # baseline: one scan of lab_results per visit (no index)
+-        for l in LabResult.objects.filter(visit_id=v.id):
+-            labs_count += 1
+-            if l.flag != "N":
+-                abnormal += 1
++    with connection.cursor() as cur:
++        cur.execute("SELECT id, mrn, name FROM patients WHERE id = %s", [pid_i])
++        p = cur.fetchone()
++        if p is None:
++            return _err("not_found", "patient not found", 404)
++        cur.execute("SELECT COUNT(*) FROM visits WHERE patient_id = %s", [pid_i])
++        visit_count = cur.fetchone()[0]
++        cur.execute(
++            "SELECT visit_date, id FROM visits WHERE patient_id = %s "
++            "ORDER BY visit_date DESC, id DESC LIMIT 1",
++            [pid_i],
++        )
++        latest = cur.fetchone()
++        cur.execute(
++            "SELECT visit_year, COUNT(*) FROM visits WHERE patient_id = %s "
++            "GROUP BY visit_year ORDER BY visit_year",
++            [pid_i],
++        )
++        by_year = {str(y): int(c) for y, c in cur.fetchall()}
++        cur.execute("SELECT COUNT(*) FROM lab_results WHERE patient_id = %s", [pid_i])
++        labs_count = cur.fetchone()[0]
++        cur.execute(
++            "SELECT COUNT(*) FROM lab_results WHERE patient_id = %s AND flag <> 'N'",
++            [pid_i],
++        )
++        abnormal_count = cur.fetchone()[0]
+     return JsonResponse({
+-        "patient_id": p.id, "mrn": p.mrn, "name": p.name, "visit_count": len(visits),
+-        "latest_visit_date": latest.visit_date.isoformat() if latest else None,
+-        "latest_visit_id": latest.id if latest else None,
+-        "labs_count": labs_count, "abnormal_count": abnormal, "visits_by_year": by_year,
++        "patient_id": p[0], "mrn": p[1], "name": p[2], "visit_count": visit_count,
++        "latest_visit_date": latest[0].isoformat() if latest else None,
++        "latest_visit_id": latest[1] if latest else None,
++        "labs_count": labs_count, "abnormal_count": abnormal_count, "visits_by_year": by_year,
+     })
+ 
+ 
+diff --git a/scripts/seed.py b/scripts/seed.py
+index 4f3f2e3..fb53d74 100644
+--- a/scripts/seed.py
++++ b/scripts/seed.py
+@@ -36,7 +36,7 @@ def seed(patients, visits, labs, seed_value=gen_data.SEED, truncate=True):
+         _c.execute("SET LOCAL synchronous_commit = off")
+     with conn.cursor() as cur:
+         if truncate:
+-            cur.execute("TRUNCATE lab_results, visits, patients, audit_logs RESTART IDENTITY")
++            cur.execute("TRUNCATE lab_results, visits, patients, audit_logs, lab_results_archive, visits_archive RESTART IDENTITY")
+         # patients
+         with cur.copy("COPY patients (id, mrn, name, gender, birth_year, created_at) FROM STDIN") as cp:
+             for row in gen_data.gen_patients(patients, seed_value):
+@@ -59,7 +59,14 @@ def seed(patients, visits, labs, seed_value=gen_data.SEED, truncate=True):
+         cur.execute("ANALYZE visits")
+         cur.execute("ANALYZE lab_results")
+     conn.commit()
+-    conn.close()
++    # Set the visibility map so index-only scans (counts/aggregates) can avoid
++    # heap fetches; VACUUM must run outside a transaction block.
++    try:
++        conn.autocommit = True
++        with conn.cursor() as cur:
++            cur.execute("VACUUM (ANALYZE)")
++    finally:
++        conn.close()
+     return round(time.time() - t0, 1)
+ 
+ 

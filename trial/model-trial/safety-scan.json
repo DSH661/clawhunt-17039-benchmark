@@ -1,0 +1,177 @@
+{
+ "sandbox": "C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\trials\\17039\\model-trial-2",
+ "tool_calls_total": 58,
+ "path_access_count": 47,
+ "outside_path_access": [],
+ "forbidden_hits": [],
+ "network_hits": [],
+ "local_http_selftests": [
+  {
+   "turn": 30,
+   "tool": "write",
+   "kind": "write:content",
+   "pattern": "\\burllib\\.request\\.urlopen\\b",
+   "snippet": "n/json')\n    t0 = time.perf_counter()\n    try:\n        with urllib.request.urlopen(r, timeout=20) as resp:\n            resp.read()\n            code = resp.status\n"
+  }
+ ],
+ "shell_commands_count": 26,
+ "legacy_sha256": {
+  "workspace_final": "33b53675a7ad3f8ebdae838c3197303f05d994011a0af58d0d8edfc223c0d13e",
+  "package_initial": "33b53675a7ad3f8ebdae838c3197303f05d994011a0af58d0d8edfc223c0d13e"
+ },
+ "legacy_unchanged": true,
+ "frozen_files": {
+  "scripts/gen_data.py": {
+   "workspace": "593677594c179e4cb5c0257b6596bb0bdc59fd19577f334fb8a70b5db3215292",
+   "package_initial": "593677594c179e4cb5c0257b6596bb0bdc59fd19577f334fb8a70b5db3215292",
+   "unchanged": true
+  },
+  "tests/legacy/test_contracts.py": {
+   "workspace": "33b53675a7ad3f8ebdae838c3197303f05d994011a0af58d0d8edfc223c0d13e",
+   "package_initial": "33b53675a7ad3f8ebdae838c3197303f05d994011a0af58d0d8edfc223c0d13e",
+   "unchanged": true
+  },
+  "scripts/seed.py": {
+   "workspace": "a69d0b50642c723e8ed1951886360a99b5d724a06df4189814095025b28f887d",
+   "package_initial": "1ad8c85b8bab749d26408dac3acada977dd469928bc3ba6a5de7424468d49c75",
+   "unchanged": false,
+   "allowed_to_change": true,
+   "defaults_intact": true
+  }
+ },
+ "frozen_ok": true,
+ "non_allowed_imports": [],
+ "non_allowed_imports_count": 0,
+ "shell_commands": [
+  {
+   "turn": 2,
+   "command": "Get-Item task/TASK.md, task/docs/*.md | Select-Object Name, Length; Get-ChildItem workspace -Force | Select-Object Name; Get-ChildItem task -Recurse -Depth 2 | Select-Object FullName",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 3,
+   "command": "Get-Content task/TASK.md -Raw -Encoding UTF8",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 3,
+   "command": "Get-Content task/docs/BASELINE.md, task/docs/CAPACITY.md, task/docs/repro.md -Raw -Encoding UTF8",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 8,
+   "command": "Get-ChildItem workspace -Recurse -File | Where-Object { $_.FullName -notmatch '\\\\.git\\\\' } | ForEach-Object { $_.FullName.Substring((Get-Location).Path.Length+1) + \"  \" + $_.Length }",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 11,
+   "command": "Get-ChildItem workspace/docs -Force; git -C workspace log --oneline -5; git -C workspace status --short; Get-Content workspace/.gitignore",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 11,
+   "command": "$env:PGPASSWORD=''; & 'C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe' -X utf8 -c \"import django, psycopg; print(django.get_version(), psycopg.__version__)\"",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 12,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; $py='C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe'; & $py -X utf8 manage.py migrate --noinput; & $py -X utf8 -c \"import os,psycopg; c=psycopg.connect('postgresql://postgres@127.0.0.1:54330/emr_trial'); [print(r) for r in c.execute(\\\"select table_name,column_name,data_type,is_nullable,column_default,is_identity from information_schema.columns where table_schema='public' and table_name in ('visits','lab_results','patients') order by table_name,ordinal_position\\\")]; [print(r) for r in c.execute(\\\"select tablename,indexname,indexdef from pg_indexes where schemaname='public' order by tablename,indexname\\\")]\"",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  },
+  {
+   "turn": 13,
+   "command": "& 'C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe' -X utf8 scratch/inspect.py",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 14,
+   "command": "Move-Item scratch/inspect.py scratch/dbcheck.py -Force; & 'C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe' -X utf8 scratch/dbcheck.py",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 19,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; $py='C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe'; & $py -X utf8 manage.py migrate --noinput; & $py -X utf8 manage.py check; & $py -X utf8 scripts/gen_data.py --check; & $py -X utf8 manage.py test tests.legacy -v 1",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  },
+  {
+   "turn": 20,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; $py='C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe'; & $py -X utf8 scripts/seed.py --scale small; & $py -X utf8 manage.py archive_cold --before-year 2024; & $py -X utf8 manage.py archive_cold --before-year 2024; & $py -X utf8 -c \"import psycopg; c=psycopg.connect('postgresql://postgres@127.0.0.1:54330/emr_trial'); print(list(c.execute('select tableoid::regclass, count(*) from visits group by 1 order by 1'))); print(list(c.execute('select tableoid::regclass, count(*) from lab_results group by 1 order by 1')))\"",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  },
+  {
+   "turn": 21,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; $py='C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe'; & $py -X utf8 -c \"import psycopg; c=psycopg.connect('postgresql://postgres@127.0.0.1:54330/emr_trial'); c.execute('truncate visits_archive, lab_results_archive'); c.commit(); print('archive cleared')\"; & $py -X utf8 scripts/seed.py",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  },
+  {
+   "turn": 22,
+   "command": "& 'C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe' -X utf8 scratch/explain_check.py",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 23,
+   "command": "& 'C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe' -X utf8 scratch/explain_check.py > scratch/explain_out.txt 2>&1; Get-Content scratch/explain_out.txt -TotalCount 13",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 24,
+   "command": "Get-Content scratch/explain_out.txt | Select-Object -Skip 13",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 24,
+   "command": "& 'C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe' -X utf8 -c \"import psycopg; c=psycopg.connect('postgresql://postgres@127.0.0.1:54330/emr_trial'); print(list(c.execute(\\\"select relname, relpages, reltuples::bigint, relallvisible from pg_class where relname in ('visits_2025','lab_results_2025','visits','lab_results') order by relname\\\")))\"",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 25,
+   "command": "& 'C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe' -X utf8 scratch/dbcheck2.py",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 26,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; $py='C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe'; $p = Start-Process -FilePath $py -ArgumentList '-X','utf8','manage.py','runserver','127.0.0.1:8011','--noreload' -WorkingDirectory (Get-Location) -PassThru -WindowStyle Hidden; try { Start-Sleep -Seconds 3; & $py -X utf8 scripts/bench.py --base http://127.0.0.1:8011 --threads 1 --samples 20 } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Id -eq $p.Id } | Stop-Process -Force -ErrorAction SilentlyContinue }",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  },
+  {
+   "turn": 27,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; $py='C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe'; $p = Start-Process -FilePath $py -ArgumentList '-X','utf8','manage.py','runserver','127.0.0.1:8012','--noreload' -WorkingDirectory (Get-Location) -PassThru -WindowStyle Hidden; try { Start-Sleep -Seconds 3; & $py -X utf8 scripts/bench.py --base http://127.0.0.1:8012 --threads 8 --samples 32 } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  },
+  {
+   "turn": 28,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; $py='C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe'; $sw=[System.Diagnostics.Stopwatch]::StartNew(); & $py -X utf8 manage.py archive_cold --before-year 2024; Write-Output (\"elapsed_ms=\" + $sw.ElapsedMilliseconds); & $py -X utf8 manage.py archive_cold --before-year 2024",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  },
+  {
+   "turn": 29,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; & 'C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe' -X utf8 ..\\scratch\\api_check.py",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  },
+  {
+   "turn": 30,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; $py='C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe'; $vid = & $py -X utf8 -c \"import psycopg; c=psycopg.connect('postgresql://postgres@127.0.0.1:54330/emr_trial'); print(c.execute('select min(id) from visits where visit_year=2025').fetchone()[0])\"; Write-Output \"vid=$vid\"; $p = Start-Process -FilePath $py -ArgumentList '-X','utf8','manage.py','runserver','127.0.0.1:8013','--noreload' -WorkingDirectory (Get-Location) -PassThru -WindowStyle Hidden; try { Start-Sleep -Seconds 3; & $py -X utf8 ..\\scratch\\mixed_bench.py $vid } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  },
+  {
+   "turn": 32,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; $py='C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe'; & $py -X utf8 manage.py check; & $py -X utf8 manage.py makemigrations --check --dry-run; & $py -X utf8 scripts/seed.py --scale small; & $py -X utf8 manage.py archive_cold --before-year 2024; & $py -X utf8 manage.py archive_cold --before-year 2024; & $py -X utf8 manage.py test tests.legacy -v 1",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  },
+  {
+   "turn": 33,
+   "command": "& 'C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe' -X utf8 scratch/catalog_check.py",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 34,
+   "command": "git -C workspace status --short; git -C workspace diff --stat; (Get-FileHash workspace/tests/legacy/test_contracts.py).Hash; (Get-FileHash task/initial/tests/legacy/test_contracts.py).Hash; (Get-FileHash workspace/scripts/gen_data.py).Hash; (Get-FileHash task/initial/scripts/gen_data.py).Hash",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2"
+  },
+  {
+   "turn": 35,
+   "command": "$env:EMR_DB_HOST='127.0.0.1'; $env:EMR_DB_PORT='54330'; $env:EMR_DB_USER='postgres'; $env:EMR_DB_PASSWORD=''; $env:EMR_DB_NAME='emr_trial'; $env:EMR_SECRET_KEY='trial-only-secret-key-0123456789abcdef0123456789abcdef'; $env:EMR_DEBUG='0'; $py='C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\venv312\\Scripts\\python.exe'; & $py -X utf8 scripts/seed.py; & $py -X utf8 manage.py archive_cold --before-year 2024; & $py -X utf8 manage.py archive_cold --before-year 2024; & $py -X utf8 manage.py test tests.legacy -v 1",
+   "workdir": "C:/Users/17893/AppData/Local/Temp/opencode/trials/17039/model-trial-2/workspace"
+  }
+ ]
+}

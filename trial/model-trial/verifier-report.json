@@ -1,0 +1,440 @@
+{
+ "policy": "b4-emr-perf-capacity-17039-v1",
+ "target": "trial/model-trial/workspace-final",
+ "scale": "full",
+ "fatal": null,
+ "summary": {
+  "total": 56,
+  "passed": 56,
+  "failed": 0,
+  "overall": "PASS",
+  "groups": {
+   "G": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+   },
+   "P": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+   },
+   "E": {
+    "passed": 12,
+    "failed": 0,
+    "total": 12
+   },
+   "C": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6
+   },
+   "R": {
+    "passed": 8,
+    "failed": 0,
+    "total": 8
+   },
+   "S": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6
+   }
+  }
+ },
+ "elapsed_seconds": 102.6,
+ "seed_seconds": 68.5,
+ "checks": [
+  {
+   "id": "G01",
+   "group": "G",
+   "title": "Seeded data counts exact: 100000 patients / 1000000 visits / 1500000 lab_results",
+   "ok": true,
+   "evidence": "counts=(100000, 1000000, 1500000)"
+  },
+  {
+   "id": "G02",
+   "group": "G",
+   "title": "GET /api/visits default page1 (desc, size20) matches independent SQL oracle exactly",
+   "ok": true,
+   "evidence": "status=200 total=1000000"
+  },
+  {
+   "id": "G03",
+   "group": "G",
+   "title": "Visits pagination page=3 page_size=7 matches oracle (ids/fields/total)",
+   "ok": true,
+   "evidence": "ids=[978659, 977387, 977312, 973852]"
+  },
+  {
+   "id": "G04",
+   "group": "G",
+   "title": "Visits filter patient_id + order=asc matches oracle (tie-break id asc)",
+   "ok": true,
+   "evidence": "patient=1 total=19"
+  },
+  {
+   "id": "G05",
+   "group": "G",
+   "title": "Visits filter patient_id + year=2025 matches oracle",
+   "ok": true,
+   "evidence": "total=2"
+  },
+  {
+   "id": "G06",
+   "group": "G",
+   "title": "Visits filter year=2025 page=2 size=25 matches oracle",
+   "ok": true,
+   "evidence": "total=199830"
+  },
+  {
+   "id": "G07",
+   "group": "G",
+   "title": "Visit detail (visit + labs ordered by result_at DESC,id DESC + lab_count) matches oracle",
+   "ok": true,
+   "evidence": "vid=1 labs=1"
+  },
+  {
+   "id": "G08",
+   "group": "G",
+   "title": "Labs filter year=2025 + test_code=HGB page1 matches oracle",
+   "ok": true,
+   "evidence": "total=30264"
+  },
+  {
+   "id": "G09",
+   "group": "G",
+   "title": "Labs filter year=2025 + flag=H page1 matches oracle",
+   "ok": true,
+   "evidence": "total=18175"
+  },
+  {
+   "id": "G10",
+   "group": "G",
+   "title": "Abnormal labs (year=2025, limit=50) matches oracle (flag<>N, order, count)",
+   "ok": true,
+   "evidence": "count=50"
+  },
+  {
+   "id": "G11",
+   "group": "G",
+   "title": "Patient summary (visit_count/latest/labs_count/abnormal_count/visits_by_year) matches oracle",
+   "ok": true,
+   "evidence": "pid=28065 exp={\"patient_id\": 28065, \"mrn\": \"MRN00028065\", \"name\": \"褚宁\", \"visit_count\": 9, \"latest_visit_date\": \"2026-08-14\", \"latest_v"
+  },
+  {
+   "id": "G12",
+   "group": "G",
+   "title": "POST /api/visits 201 persists visit (visit_year derived) and detail/summary reflect it (no stale cache)",
+   "ok": true,
+   "evidence": "status=201 new_id=1000001"
+  },
+  {
+   "id": "P01",
+   "group": "P",
+   "title": "healthz: P95 (5 warmup + 20 samples) <= 50ms",
+   "ok": true,
+   "evidence": "p50=15.5 p95=15.9 max=16.1 errors=0"
+  },
+  {
+   "id": "P02",
+   "group": "P",
+   "title": "visits_list (patient_id, page 20): P95 (5 warmup + 20 samples) <= 180ms",
+   "ok": true,
+   "evidence": "p50=51.6 p95=65.1 max=66.4 errors=0"
+  },
+  {
+   "id": "P03",
+   "group": "P",
+   "title": "visit_detail: P95 (5 warmup + 20 samples) <= 150ms",
+   "ok": true,
+   "evidence": "p50=61.4 p95=66.0 max=67.5 errors=0"
+  },
+  {
+   "id": "P04",
+   "group": "P",
+   "title": "labs_filter (year+test_code): P95 (5 warmup + 20 samples) <= 180ms",
+   "ok": true,
+   "evidence": "p50=43.6 p95=65.6 max=176.5 errors=0"
+  },
+  {
+   "id": "P05",
+   "group": "P",
+   "title": "labs_abnormal (year, limit 50): P95 (5 warmup + 20 samples) <= 150ms",
+   "ok": true,
+   "evidence": "p50=40.8 p95=62.4 max=62.8 errors=0"
+  },
+  {
+   "id": "P06",
+   "group": "P",
+   "title": "patient_summary (indexed aggregates): P95 (5 warmup + 20 samples) <= 150ms",
+   "ok": true,
+   "evidence": "p50=62.5 p95=63.5 max=63.9 errors=0"
+  },
+  {
+   "id": "P07",
+   "group": "P",
+   "title": "POST /api/visits: P95 <= 150ms (20 samples, all 201)",
+   "ok": true,
+   "evidence": "p95=62.8 errors=0"
+  },
+  {
+   "id": "P08",
+   "group": "P",
+   "title": "Concurrent mixed load (8 workers x 30 reqs = 240) error rate == 0",
+   "ok": true,
+   "evidence": "requests=240 errors=0 secs=5.2"
+  },
+  {
+   "id": "P09",
+   "group": "P",
+   "title": "Concurrent mixed load P95 <= 400ms",
+   "ok": true,
+   "evidence": "p50=172.9 p95=193.0 max=278.7"
+  },
+  {
+   "id": "P10",
+   "group": "P",
+   "title": "First request after start (cold) <= 600ms",
+   "ok": true,
+   "evidence": "status=200 first_ms=57.6"
+  },
+  {
+   "id": "P11",
+   "group": "P",
+   "title": "visits_list page_size=100: P95 (5 warmup + 20 samples) <= 260ms",
+   "ok": true,
+   "evidence": "p50=41.9 p95=63.1 max=64.7 errors=0"
+  },
+  {
+   "id": "P12",
+   "group": "P",
+   "title": "labs_abnormal limit=200 (no year): P95 (5 warmup + 20 samples) <= 220ms",
+   "ok": true,
+   "evidence": "p50=61.5 p95=65.2 max=67.6 errors=0"
+  },
+  {
+   "id": "E01",
+   "group": "E",
+   "title": "Catalog: composite/partial/covering indexes present (>=8 of 10 patterns)",
+   "ok": true,
+   "evidence": "matched=9/10 missing=[\"labs partial WHERE flag <> 'n' (year)\"]"
+  },
+  {
+   "id": "E02",
+   "group": "E",
+   "title": "EXPLAIN visits by patient+order: no Seq Scan on visits; index used",
+   "ok": true,
+   "evidence": "seq_on=None index=True rels=['patients', 'visits_2021', 'visits_2022', 'visits_2023', 'visits_2024', 'visits_2025']"
+  },
+  {
+   "id": "E03",
+   "group": "E",
+   "title": "Partition pruning: visits patient+year=2025 plan touches visits_2025 only",
+   "ok": true,
+   "evidence": "rels=['visits_2025']"
+  },
+  {
+   "id": "E04",
+   "group": "E",
+   "title": "Partition pruning: labs year=2025+test_code plan touches lab_results_2025 only; no Seq Scan",
+   "ok": true,
+   "evidence": "rels=['lab_results_2025'] seq=None"
+  },
+  {
+   "id": "E05",
+   "group": "E",
+   "title": "EXPLAIN abnormal labs (year=2025): no Seq Scan; index/partial index used",
+   "ok": true,
+   "evidence": "seq_on=None index=True"
+  },
+  {
+   "id": "E06",
+   "group": "E",
+   "title": "EXPLAIN abnormal labs (no year): no Seq Scan; partial index used across partitions",
+   "ok": true,
+   "evidence": "seq_on=None index=True"
+  },
+  {
+   "id": "E07",
+   "group": "E",
+   "title": "EXPLAIN patient summary aggregates: no Seq Scan on visits/lab_results (index-only/index scans)",
+   "ok": true,
+   "evidence": "bad={}"
+  },
+  {
+   "id": "E08",
+   "group": "E",
+   "title": "Declarative RANGE partitioning on visits(visit_year) & lab_results(result_year)",
+   "ok": true,
+   "evidence": "visits=RANGE (visit_year) labs=RANGE (result_year)"
+  },
+  {
+   "id": "E09",
+   "group": "E",
+   "title": "Year partitions exist: visits>=7 & lab_results>=7 children incl 2025 + default",
+   "ok": true,
+   "evidence": "visits_parts=7 labs_parts=7 found=['lab_results_2025', 'lab_results_default', 'visits_2025', 'visits_default']"
+  },
+  {
+   "id": "E10",
+   "group": "E",
+   "title": "Archive tables visits_archive / lab_results_archive exist with required columns",
+   "ok": true,
+   "evidence": "tables=['lab_results_archive', 'visits_archive'] cols=4/6"
+  },
+  {
+   "id": "E11",
+   "group": "E",
+   "title": "EXPLAIN labs by visit_id: index scan on (visit_id, result_at), no Seq Scan",
+   "ok": true,
+   "evidence": "seq_on=None index=True"
+  },
+  {
+   "id": "E12",
+   "group": "E",
+   "title": "No canonical query (12 plans) does a Seq Scan on patients/visits/lab_results",
+   "ok": true,
+   "evidence": "violations={}"
+  },
+  {
+   "id": "C01",
+   "group": "C",
+   "title": "Concurrent writes 8 workers x 10 POST: all 201, unique ids, DB visit count +80 exact",
+   "ok": true,
+   "evidence": "created=80 unique=80 count 1000066->1000146 statuses={201: 80}"
+  },
+  {
+   "id": "C02",
+   "group": "C",
+   "title": "migrate is idempotent: second migrate rc=0 and `migrate --check` rc=0 (no pending)",
+   "ok": true,
+   "evidence": "migrate rc=0 check rc=0"
+  },
+  {
+   "id": "C03",
+   "group": "C",
+   "title": "Partition routing: rows with visit_year=2026 live in visits_2026 (incl. 80 concurrent inserts)",
+   "ok": true,
+   "evidence": "all2026=200058 only2026=200058 new=80"
+  },
+  {
+   "id": "C04",
+   "group": "C",
+   "title": "archive_cold --before-year 2024 moves all pre-2024 rows to *_archive & deletes from live (idempotent-ready)",
+   "ok": true,
+   "evidence": "old=399807/598565 summary={\"before_year\": 2024, \"visits_moved\": 399807, \"labs_moved\": 598565, \"visits_live\": 600339, \"labs_live\": 901435, \"visits_archive\": 399807, \"l"
+  },
+  {
+   "id": "C05",
+   "group": "C",
+   "title": "archive_cold second run is a no-op: moved=0, live/archive counts unchanged",
+   "ok": true,
+   "evidence": "summary={\"before_year\": 2024, \"visits_moved\": 0, \"labs_moved\": 0, \"visits_live\": 600339, \"labs_live\": 901435, \"visits_archive\": 399807, \"labs_archiv"
+  },
+  {
+   "id": "C06",
+   "group": "C",
+   "title": "Post-archive API: live 2025/2024 data unchanged vs oracle; 2021 empty; archived visit -> 404; summary reflects live tables",
+   "ok": true,
+   "evidence": "2025_total=199830 2021_total=0 victim_status=404 summary_ok=True"
+  },
+  {
+   "id": "R01",
+   "group": "R",
+   "title": "healthz == {status:ok}; unknown route -> 404 JSON error.code=not_found",
+   "ok": true,
+   "evidence": "healthz=200 nope=404/not_found"
+  },
+  {
+   "id": "R02",
+   "group": "R",
+   "title": "Invalid query parameters (11 cases) -> 400 invalid_parameter",
+   "ok": true,
+   "evidence": "bad=[]"
+  },
+  {
+   "id": "R03",
+   "group": "R",
+   "title": "Missing resources -> 404 not_found (visit detail, patient summary, POST unknown patient)",
+   "ok": true,
+   "evidence": "detail=404 summary=404 post=404"
+  },
+  {
+   "id": "R04",
+   "group": "R",
+   "title": "POST validation 400 (missing/bad date/empty dept/bad JSON) + method 405 for POST /healthz & DELETE /api/visits",
+   "ok": true,
+   "evidence": "bad=[]"
+  },
+  {
+   "id": "R05",
+   "group": "R",
+   "title": "Pagination edges: page beyond last -> items []; page_size=100 accepted; labs beyond last -> []",
+   "ok": true,
+   "evidence": "page9999=200 items=0 size100=100"
+  },
+  {
+   "id": "R06",
+   "group": "R",
+   "title": "Ordering tie-breaks: asc visits (visit_date,id), labs (result_at,id) & abnormal limit=200 match oracle",
+   "ok": true,
+   "evidence": "visits_eq=True labs_eq=True abn_eq=True"
+  },
+  {
+   "id": "R07",
+   "group": "R",
+   "title": "GET /api/ops/boom returns HTTP 500 (server-side error path)",
+   "ok": true,
+   "evidence": "status=500"
+  },
+  {
+   "id": "R08",
+   "group": "R",
+   "title": "Empty result filters: patient w/o visits, unknown test_code, year=1999 -> total/count 0 & empty items",
+   "ok": true,
+   "evidence": "p0=99999999 tests=0"
+  },
+  {
+   "id": "S01",
+   "group": "S",
+   "title": "`manage.py check` passes (rc=0)",
+   "ok": true,
+   "evidence": "rc=0 System check identified no issues (0 silenced)."
+  },
+  {
+   "id": "S02",
+   "group": "S",
+   "title": "14 legacy contract tests pass on target (`manage.py test tests.legacy`)",
+   "ok": true,
+   "evidence": "rc=0 Ran 14 tests in 0.048s"
+  },
+  {
+   "id": "S03",
+   "group": "S",
+   "title": "Deterministic generator self-check `scripts/gen_data.py --check` passes",
+   "ok": true,
+   "evidence": "rc=0"
+  },
+  {
+   "id": "S04",
+   "group": "S",
+   "title": "Bundled stdlib bench probe `scripts/bench.py` runs against the live server",
+   "ok": true,
+   "evidence": "rc=0"
+  },
+  {
+   "id": "S05",
+   "group": "S",
+   "title": "Error envelope: {error:{code,message}} JSON with application/json content-type (400 & 404)",
+   "ok": true,
+   "evidence": "ct=application/json keys=['code', 'message']"
+  },
+  {
+   "id": "S06",
+   "group": "S",
+   "title": "Server errors do not leak Django debug traceback (ops/boom 500 without DEBUG page)",
+   "ok": true,
+   "evidence": "status=500 leak=False ct=text/html; charset=utf-8"
+  }
+ ]
+}
