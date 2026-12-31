@@ -1,12 +1,12 @@
 {
  "title": "#17039 EMR 病历调阅性能与容量工程 — 验收 rubric（30 条是/否）",
- "policy": "yes/no; all 30 must be YES for acceptance",
+ "policy": "yes/no; all items must be YES for acceptance",
  "counts": {
-  "total": 30,
+  "total": 32,
   "categories": {
    "视觉": 4,
    "功能": 10,
-   "定量": 10,
+   "定量": 12,
    "交付": 4,
    "来源": 2
   }
@@ -197,9 +197,9 @@
   {
    "id": "R27",
    "category": "交付",
-   "criterion": "试做三档记录（empty FAIL / partial FAIL / full PASS）+ 时间戳/等待/token 记录",
-   "method": "trial/、records/",
-   "evidence": "trial/trial.json、records/timeline.json"
+   "criterion": "试做记录完整：V2 真实独立模型试做 run2（新会话沙箱，opencode-go/deepseek-v4.1-flash#max，判分 56/56 PASS）+ run1 失败记录（免费模型 429 中转保留）+ 原三档脚本化补充基线 + 时间戳/等待/token 实测记录",
+   "method": "trial/trial.json、trial/model-trial/、records/timeline.json、tokens.json",
+   "evidence": "trial/model-trial/verifier-report.json、safety-scan.json、run1_failed/"
   },
   {
    "id": "R28",
@@ -221,6 +221,20 @@
    "criterion": "不重复性声明与第三方清单齐全；不随包分发第三方代码/素材",
    "method": "check_package + UNIQUENESS/THIRD-PARTY",
    "evidence": "UNIQUENESS.md、THIRD-PARTY.md"
+  },
+  {
+   "id": "R31",
+   "category": "定量",
+   "criterion": "真实独立模型试做可核验：新会话沙箱（无参考解/判分器）由独立模型自主完成改造，官方 verifier 事后判分 56/56 PASS（102.6 s），transcript sha256 与 manifest 一致、diff.patch 可逐字节重建 workspace-final",
+   "method": "trial/model-trial/{session-meta,transcript,transcript-manifest,changed-files,diff.patch,workspace-final.sha256,verifier-report}.json",
+   "evidence": "trial/model-trial/README.md §3–§4"
+  },
+  {
+   "id": "R32",
+   "category": "定量",
+   "criterion": "模型试做反作弊审计与失败记录：safety-scan 显示沙箱外路径 0 / 禁用路径 0 / 联网 0 / 非允许依赖 0，遗留契约与 gen_data.py 逐字节未改；run1 免费模型 429 失败记录完整保留",
+   "method": "trial/model-trial/safety-scan.json、run1_failed/；tools/run_anti_cheat.py A15/A16",
+   "evidence": "audit/anti_cheat_checks.json 16/16 pass"
   }
  ]
 }
