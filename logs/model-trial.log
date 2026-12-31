@@ -1,0 +1,12 @@
+# independent model trial (run2) graded by official verifier/run_verifier.py on trial/model-trial/workspace-final
+# session ses_d338648f5ffe5h703FGl6gghdk | model opencode-go/deepseek-v4.1-flash#max | 2026-12-31T14:32Z
+[22:33:03] setup: create db emr_v_27028_2230 + copy + migrate + seed (full) ...
+[22:34:14] setup done (seed 68.5s); running 56 checks ...
+[22:34:15] group G done in 1.3s (12 checks so far)
+[22:34:32] group P done in 16.5s (24 checks so far)
+[22:34:32] group E done in 0.0s (36 checks so far)
+[22:34:42] group C done in 10.2s (42 checks so far)
+[22:34:43] group R done in 1.2s (50 checks so far)
+[22:34:46] group S done in 2.9s (56 checks so far)
+groups: G=12/12 P=12/12 E=12/12 C=6/6 R=8/8 S=6/6
+TOTAL 56/56 passed, 0 failed (56 checks) in 102.6s -> model-trial-report.json

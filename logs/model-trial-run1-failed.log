@@ -1,0 +1,8 @@
+model trial run1 (free model opencode/deepseek-v4.1-flash-free)
+session: ses_d338a9bbdffes9h09h4aV129bR
+started_utc: 2026-12-31T14:16:15.172Z
+failed_utc: 2026-12-31T14:19:29.504Z (194.33 s)
+idle_outcome: failed
+error: provider.go-active HTTP 429 FreeLimitGoActiveError: Free usage limit reached. Switch to an OpenCode Go model to keep going.
+messages: 19, parts: 89, tokens_session_row: {"input": 65576, "output": 13922, "reasoning": 17351, "cache_read": 513536, "cache_write": 0}
+partial changes written before the 429 (preserved in trial/model-trial/run1_failed/): 8 added + 2 modified files; not graded.
