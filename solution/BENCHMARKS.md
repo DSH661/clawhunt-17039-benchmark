@@ -45,3 +45,10 @@ initial 的 23 项设计内失败：`P02 P03 P04 P05 P06 P09 P11` + `E01–E12` 
 - 造题机无 Docker/make/Harbor 运行器：`Dockerfile`/`docker-compose.yml`/`Makefile`/`solve.sh`/`test.sh` 仅静态提供，未执行。
 - `records/views.py` 的参考解保持 `CONN_MAX_AGE=0`：runserver 线程模型下长连接会耗尽 `max_connections`（实测并发 300+ 请求时出现 500；生产应使用 PgBouncer/有界 worker，见 `docs/CAPACITY.md`）。
 - 变异测试为加速采用 `EMR_VERIFY_SCALE=small`（10k/100k 行级的同 schema 数据），变异体均为逻辑/契约缺陷；性能/索引/分区类缺陷由判别变体 S1/S3/S5 在全量数据下覆盖。
+
+## 5. 独立模型试做（rework v2，全部实测）
+
+- **run2（主记录）**：`opencode-go/deepseek-v4.1-flash#max`，全新 OpenCode 会话 `ses_d338648f5ffe5h703FGl6gghdk`，沙箱 `trials/17039/model-trial-2`（仅题面/文档/initial 副本，无参考解/判分器）。2026-12-31T14:20:58.508Z → 2026-12-31T14:31:05.238Z（606.73 s），38 消息 / 95 parts / 58 次工具调用；tokens（会话库实测）input 257,840 / output 22,816 / reasoning 39,946 / cache_read 1,777,408。
+- 模型改动 10 文件（3 改 + 7 增，+491/−65），最终 workspace 31 文件；模型离场后官方判分器判分：**56/56 PASS**（102.6 s，seed 68.5 s；G12/P12/E12/C6/R8/S6）。
+- **run1（失败记录）**：免费模型 `opencode/deepseek-v4.1-flash-free` 在 2026-12-31T14:19:29.504Z 因 HTTP 429 免费额度中断（194.33 s），部分改动保留，未判分；记录见 `trial/model-trial/run1_failed/`。
+- 反作弊扫描：沙箱外访问 0、禁用路径 0、联网 0（1 次本机自测）、非允许依赖 0、遗留契约与 `gen_data.py` 逐字节未改；详见 `trial/model-trial/README.md` 与 `safety-scan.json`。
